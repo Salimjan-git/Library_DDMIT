@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block title %}Тағйири корбар{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Тағйири корбар: {{ edit_user.username }}</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-4 text-center mb-3">
+                                {% if edit_user.avatar %}
+                                    <img src="{{ edit_user.avatar.url }}" class="img-fluid rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                                {% else %}
+                                    <div class="default-avatar mx-auto mb-3">{{ edit_user.username|first|upper }}</div>
+                                {% endif %}
+                                
+                                <label class="btn btn-primary btn-sm">
+                                    <i class="fas fa-camera me-2"></i>Ивази акс
+                                    <input type="file" name="avatar" style="display: none;" accept="image/*">
+                                </label>
+                            </div>
+                            
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label class="form-label">Номи корбарӣ</label>
+                                    <input type="text" name="username" class="form-control" value="{{ edit_user.username }}" required>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Нақш</label>
+                                            <select name="role" class="form-control">
+                                                <option value="student" {% if edit_user.role == 'student' %}selected{% endif %}>Донишҷӯ</option>
+                                                <option value="teacher" {% if edit_user.role == 'teacher' %}selected{% endif %}>Омӯзгор</option>
+                                                <option value="admin" {% if edit_user.role == 'admin' %}selected{% endif %}>Админ</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Ҳолат</label>
+                                            <select name="status" class="form-control">
+                                                <option value="active" {% if edit_user.status == 'active' %}selected{% endif %}>Фаъол</option>
+                                                <option value="inactive" {% if edit_user.status == 'inactive' %}selected{% endif %}>Ғайрифаъол</option>
+                                                <option value="blocked" {% if edit_user.status == 'blocked' %}selected{% endif %}>Блокшуда</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Курс</label>
+                                    <select name="course" class="form-control">
+                                        <option value="">Интихоб кунед</option>
+                                        {% for course in courses %}
+                                        <option value="{{ course.id }}" {% if edit_user.course_id == course.id %}selected{% endif %}>
+                                            {{ course.name }} (Курси {{ course.year }})
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Телефон</label>
+                                    <input type="text" name="phone" class="form-control" value="{{ edit_user.phone }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Пароли нав (ихтиёрӣ)</label>
+                                    <input type="password" name="new_password" class="form-control" placeholder="Агар иваз кардан хоҳед">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Суроға</label>
+                                    <textarea name="address" class="form-control" rows="2">{{ edit_user.address }}</textarea>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Маълумот дар бораи худ</label>
+                                    <textarea name="bio" class="form-control" rows="2">{{ edit_user.bio }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {% if edit_user.role == 'teacher' %}
+                        <hr>
+                        <h5>Маълумоти касбӣ</h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Ихтисос</label>
+                                    <input type="text" name="specialty" class="form-control" value="{{ edit_user.specialty }}">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Таҷриба (сол)</label>
+                                    <input type="number" name="experience" class="form-control" value="{{ edit_user.experience }}">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">Дараҷа</label>
+                                    <input type="text" name="degree" class="form-control" value="{{ edit_user.degree }}">
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if edit_user.role == 'student' %}
+                        <hr>
+                        <h5>Маълумоти донишҷӯӣ</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">ID-и донишҷӯ</label>
+                                    <input type="text" name="student_id" class="form-control" value="{{ edit_user.student_id }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Соли дохилшавӣ</label>
+                                    <input type="number" name="enrollment_year" class="form-control" value="{{ edit_user.enrollment_year }}">
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'admin_users' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Бекор
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save me-2"></i>Сабти тағйирот
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .default-avatar {
+        width: 150px;
+        height: 150px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}

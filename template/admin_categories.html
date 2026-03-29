@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}Идоракунии категорияҳо{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Сарлавҳа -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-info text-white">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3><i class="fas fa-tags me-2"></i>Идоракунии категорияҳо</h3>
+                        <p class="mb-0">Шумораи умумӣ: {{ total_categories }} категория</p>
+                    </div>
+                    <a href="{% url 'admin_page' %}" class="btn btn-light">
+                        <i class="fas fa-arrow-left me-2"></i>Бозгашт
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистикаи зуд -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6>Ҳамаи категорияҳо</h6>
+                    <h3>{{ total_categories }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6>Китобҳо</h6>
+                    <h3>{{ total_books }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h6>Китоб ба ҳар категория</h6>
+                    <h3>{% widthratio total_books total_categories 1 %}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Рӯйхати категорияҳо -->
+        <div class="col-md-8 mb-4">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Рӯйхати категорияҳо</h5>
+                    <span class="badge bg-info">{{ total_categories }} категория</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Акс</th>
+                                    <th>Ном</th>
+                                    <th>Тавсиф</th>
+                                    <th>Шумораи китобҳо</th>
+                                    <th>Амалҳо</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for category in categories %}
+                                <tr>
+                                    <td>{{ category.id }}</td>
+                                    <td>
+                                        {% if category.image %}
+                                            <img src="{{ category.image.url }}" alt="{{ category.name }}" 
+                                                 width="40" height="40" style="object-fit: cover; border-radius: 5px;">
+                                        {% else %}
+                                            <div class="category-placeholder">
+                                                <i class="fas fa-folder"></i>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td><strong>{{ category.name }}</strong></td>
+                                    <td>{{ category.description|truncatewords:8|default:"-" }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ category.book_count }}</span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'edit_category' category.id %}" class="btn btn-sm btn-warning" title="Тағйир додан">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'delete_category' category.id %}" class="btn btn-sm btn-danger" 
+                                           onclick="return confirm('Оё шумо мутмаин ҳастед, ки категорияи {{ category.name }}-ро нест кардан мехоҳед?')"
+                                           title="Нест кардан">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-5">
+                                        <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+                                        <h5 class="text-muted">Ҳеҷ категория нест</h5>
+                                        <p class="text-muted">Аввал категория илова кунед</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Иловаи категорияи нав -->
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-plus me-2"></i>Иловаи категорияи нав</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'add_category' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Номи категория <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" required placeholder="Масалан: Адабиёт">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Акси категория (ихтиёрӣ)</label>
+                            <input type="file" name="image" class="form-control" accept="image/*">
+                            <small class="text-muted">Формат: PNG, JPG, JPEG</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Тавсиф (ихтиёрӣ)</label>
+                            <textarea name="description" class="form-control" rows="4" placeholder="Тавсифи категория..."></textarea>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-info">
+                                <i class="fas fa-save me-2"></i>Иловаи категория
+                            </button>
+                            <button type="reset" class="btn btn-outline-secondary">
+                                <i class="fas fa-undo me-2"></i>Тоза кардан
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Маълумоти иловагӣ -->
+            <div class="card mt-3">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2 text-info"></i>Маълумот</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>{{ total_categories }}</strong> категория
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>{{ total_books }}</strong> китоб
+                        </li>
+                        <li>
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>{% widthratio total_books total_categories 1 %}</strong> китоб ба ҳар категория
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .category-placeholder {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+    
+    .table td {
+        vertical-align: middle;
+    }
+    
+    .btn-sm {
+        margin: 0 2px;
+    }
+    
+    .card-header.bg-info {
+        background: linear-gradient(135deg, #4299e1, #3182ce) !important;
+    }
+</style>
+
+<script>
+    // Пешгирии дубора фиристодани форма
+    if (window.history.replaceState) {
+        window.history.replaceState(null, null, window.location.href);
+    }
+    
+    // Тасдиқ барои нест кардан
+    function confirmDelete(categoryName) {
+        return confirm(`Оё шумо мутмаин ҳастед, ки категорияи "${categoryName}"-ро нест кардан мехоҳед?`);
+    }
+</script>
+{% endblock %}

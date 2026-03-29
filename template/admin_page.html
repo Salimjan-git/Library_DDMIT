@@ -1,0 +1,396 @@
+{% extends 'base.html' %}
+
+{% block title %}Панели админ{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Хуш омадед -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white fade-in">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="admin-avatar me-3">
+                            {% if user.avatar %}
+                                <img src="{{ user.avatar.url }}" alt="{{ user.username }}" class="rounded-circle" width="70" height="70" style="object-fit: cover;">
+                            {% else %}
+                                <div class="admin-avatar-placeholder bg-white text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                                    <i class="fas fa-user-cog fa-3x"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h3><i class="fas fa-user-cog me-2"></i>Хуш омадед, {{ user.username }}!</h3>
+                            <p class="mb-0">Шумо ба панели админи Китобхона ворид шудед. Дар ин ҷо шумо метавонед ҳама чизро идора кунед.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистикаи асосӣ -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card stat-card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-white-50">Донишҷӯён</h6>
+                            <h2 class="mb-0">{{ students_count }}</h2>
+                        </div>
+                        <i class="fas fa-user-graduate fa-3x opacity-50"></i>
+                    </div>
+                    <div class="mt-2">
+                        <small>Фаъол: {{ active_students }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-white-50">Омӯзгорон</h6>
+                            <h2 class="mb-0">{{ teachers_count }}</h2>
+                        </div>
+                        <i class="fas fa-chalkboard-teacher fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-white-50">Китобҳо</h6>
+                            <h2 class="mb-0">{{ books_count }}</h2>
+                        </div>
+                        <i class="fas fa-book fa-3x opacity-50"></i>
+                    </div>
+                    <div class="mt-2">
+                        <small>Акс: {{ books_with_image }} | PDF: {{ books_with_file }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-white-50">Курсҳо</h6>
+                            <h2 class="mb-0">{{ courses_count }}</h2>
+                        </div>
+                        <i class="fas fa-graduation-cap fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кардҳои амалиётӣ (Grid) -->
+    <div class="row g-4 mb-5">
+        <!-- Идораи корбарон -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card action-card h-100">
+                <div class="card-body text-center">
+                    <div class="action-icon bg-primary text-white mb-3">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h5>Корбарон</h5>
+                    <p class="text-muted small">Идоракунии корбарон, илова, тағйир, нест</p>
+                    <a href="{% url 'admin_users' %}" class="btn btn-outline-primary btn-sm w-100">Идора кардан</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Идораи китобҳо -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card action-card h-100">
+                <div class="card-body text-center">
+                    <div class="action-icon bg-success text-white mb-3">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h5>Китобҳо</h5>
+                    <p class="text-muted small">Илова, тағйир, нест кардани китобҳо</p>
+                    <a href="{% url 'admin_books' %}" class="btn btn-outline-success btn-sm w-100">Идора кардан</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Идораи курсҳо -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card action-card h-100">
+                <div class="card-body text-center">
+                    <div class="action-icon bg-warning text-white mb-3">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h5>Курсҳо</h5>
+                    <p class="text-muted small">Илова, тағйир, нест кардани курсҳо</p>
+                    <a href="{% url 'admin_courses' %}" class="btn btn-outline-warning btn-sm w-100">Идора кардан</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Идораи категорияҳо -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card action-card h-100">
+                <div class="card-body text-center">
+                    <div class="action-icon bg-info text-white mb-3">
+                        <i class="fas fa-tags"></i>
+                    </div>
+                    <h5>Категорияҳо</h5>
+                    <p class="text-muted small">Илова, тағйир, нест кардани категорияҳо</p>
+                    <a href="{% url 'admin_categories' %}" class="btn btn-outline-info btn-sm w-100">Идора кардан</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кардҳои махсус (Дастрасӣ ва Донишҷӯён) -->
+    <div class="row g-4 mb-5">
+        <!-- Додани дастрасӣ -->
+        <div class="col-md-6">
+            <div class="card special-card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-key me-2"></i>Додани дастрасӣ</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Ба донишҷӯён дастрасӣ ба китобҳои дилхоҳ диҳед.</p>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'admin_give_access' %}" class="btn btn-primary">
+                            <i class="fas fa-plus-circle me-2"></i>Дастрасӣ диҳед
+                        </a>
+                        <a href="{% url 'admin_access_list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-list me-2"></i>Рӯйхати дастрасӣ
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Блок кардани донишҷӯён -->
+        <div class="col-md-6">
+            <div class="card special-card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-ban me-2"></i>Блок кардани донишҷӯён</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Донишҷӯёни вайронкунандаро блок кунед ё рӯйхати онҳоро бинед.</p>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'admin_block_students' %}" class="btn btn-danger">
+                            <i class="fas fa-ban me-2"></i>Блок кардан
+                        </a>
+                        <a href="{% url 'admin_students_list' %}" class="btn btn-outline-danger">
+                            <i class="fas fa-list-ul me-2"></i>Рӯйхати донишҷӯён
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика ва таърих -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2 text-primary"></i>Статистика ва таърих</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="stat-mini-card text-center">
+                                <i class="fas fa-chart-simple fa-2x text-info mb-2"></i>
+                                <h6>Статистикаи умумӣ</h6>
+                                <p class="small text-muted">Омори пурраи китобхона</p>
+                                <a href="{% url 'admin_statistics' %}" class="btn btn-sm btn-info">Муфассал</a>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-mini-card text-center">
+                                <i class="fas fa-key fa-2x text-warning mb-2"></i>
+                                <h6>Таърихи дастрасӣ</h6>
+                                <p class="small text-muted">Ҳамаи дастрасиҳои додашуда</p>
+                                <a href="{% url 'admin_access_history' %}" class="btn btn-sm btn-warning">Муфассал</a>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-mini-card text-center">
+                                <i class="fas fa-door-open fa-2x text-success mb-2"></i>
+                                <h6>Таърихи рафтуомад</h6>
+                                <p class="small text-muted">Воридшавӣ ва баромади корбарон</p>
+                                <a href="{% url 'admin_visit_history' %}" class="btn btn-sm btn-success">Муфассал</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Маълумоти система -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2 text-secondary"></i>Маълумоти система</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>Версияи Django:</th>
+                                    <td>4.2</td>
+                                </tr>
+                                <tr>
+                                    <th>Забони система:</th>
+                                    <td>Тоҷикӣ / Русӣ</td>
+                                </tr>
+                                <tr>
+                                    <th>Санаи имрӯз:</th>
+                                    <td>{% now "d.m.Y H:i" %}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>Донишҷӯёни фаъол:</th>
+                                    <td>{{ active_students }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Дархостҳои интизорӣ:</th>
+                                    <td>{{ pending_requests_count }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Дастрасиҳои фаъол:</th>
+                                    <td>{{ active_access_count }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white text-end">
+                    <small class="text-muted">© 2024 Китобхона. Ҳама ҳуқуқҳо ҳифз шудаанд.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Статистика кардҳо */
+    .stat-card {
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.3s;
+        border: none;
+        min-height: 140px;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-card i {
+        position: absolute;
+        right: 15px;
+        bottom: 15px;
+        font-size: 3rem;
+        opacity: 0.3;
+    }
+    
+    .text-white-50 {
+        color: rgba(255, 255, 255, 0.8);
+    }
+    
+    /* Кардҳои амалиётӣ */
+    .action-card {
+        transition: all 0.3s;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        border-color: transparent;
+    }
+    
+    .action-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        font-size: 1.8rem;
+    }
+    
+    /* Кардҳои махсус */
+    .special-card {
+        transition: all 0.3s;
+        border-left: 4px solid;
+    }
+    
+    .special-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .border-primary {
+        border-left-color: #667eea !important;
+    }
+    
+    .border-danger {
+        border-left-color: #e53e3e !important;
+    }
+    
+    /* Статистика мини кардҳо */
+    .stat-mini-card {
+        padding: 15px;
+        border-radius: 12px;
+        transition: all 0.3s;
+        background: #f8f9fa;
+    }
+    
+    .stat-mini-card:hover {
+        background: #fff;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .fade-in {
+        animation: fadeIn 0.5s ease-out;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .action-card {
+            margin-bottom: 15px;
+        }
+        
+        .stat-card {
+            min-height: 120px;
+        }
+        
+        .stat-card i {
+            font-size: 2.5rem;
+        }
+    }
+</style>
+{% endblock %}

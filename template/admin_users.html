@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+
+{% block title %}Идоракунии корбарон{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Сарлавҳа -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h3><i class="fas fa-users me-2"></i>Идоракунии корбарон</h3>
+                    <p class="mb-0">Шумораи умумӣ: {{ total_users }} нафар</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6>Админҳо</h6>
+                    <h3>{{ admins_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6>Омӯзгорон</h6>
+                    <h3>{{ teachers_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h6>Донишҷӯён</h6>
+                    <h3>{{ students_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h6>Ҳамагӣ</h6>
+                    <h3>{{ total_users }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- ҚИСМИ 1: Иловаи корбар -->
+        <div class="col-md-5 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-user-plus me-2"></i>Иловаи корбари нав</h5>
+                </div>
+                <div class="card-body">
+                    <!-- МУҲИМ: enctype="multipart/form-data" -->
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <input type="hidden" name="add_user" value="1">
+                        
+                        <!-- Маълумоти асосӣ -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Номи корбарӣ <span class="text-danger">*</span></label>
+                                    <input type="text" name="username" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Парол <span class="text-danger">*</span></label>
+                                    <input type="password" name="password" class="form-control" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Нақш ва курс -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Нақш</label>
+                                    <select name="role" class="form-control" id="roleSelect">
+                                        <option value="student">Донишҷӯ</option>
+                                        <option value="teacher">Омӯзгор</option>
+                                        <option value="admin">Админ</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Курс</label>
+                                    <select name="course" class="form-control">
+                                        <option value="">Интихоб кунед</option>
+                                        {% for course in courses %}
+                                        <option value="{{ course.id }}">{{ course.name }} (Курси {{ course.year }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- АВАТАР - МУҲИМ -->
+                        <div class="mb-3">
+                            <label class="form-label">Аватар (акс)</label>
+                            <input type="file" name="avatar" class="form-control" accept="image/*">
+                            <small class="text-muted">Форматҳои иҷозатшуда: PNG, JPG, JPEG, GIF</small>
+                        </div>
+                        
+                        <!-- Телефон ва санаи таваллуд -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Телефон</label>
+                                    <input type="text" name="phone" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Санаи таваллуд</label>
+                                    <input type="text" name="birthday" class="form-control" placeholder="2000-01-01">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Суроға -->
+                        <div class="mb-3">
+                            <label class="form-label">Суроға</label>
+                            <textarea name="address" class="form-control" rows="2"></textarea>
+                        </div>
+                        
+                        <!-- Маълумоти иловагӣ -->
+                        <div class="mb-3">
+                            <label class="form-label">Маълумот дар бораи худ</label>
+                            <textarea name="bio" class="form-control" rows="2"></textarea>
+                        </div>
+                        
+                        <!-- Майдонҳои барои омӯзгор (пинҳон) -->
+                        <div id="teacherFields" style="display: none;">
+                            <hr>
+                            <h6>Маълумоти омӯзгорӣ</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Ихтисос</label>
+                                        <input type="text" name="specialty" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Солҳои таҷриба</label>
+                                        <input type="number" name="experience" class="form-control" value="0">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Дараҷа</label>
+                                <input type="text" name="degree" class="form-control">
+                            </div>
+                        </div>
+                        
+                        <!-- Майдонҳои барои донишҷӯ (пинҳон) -->
+                        <div id="studentFields">
+                            <hr>
+                            <h6>Маълумоти донишҷӯӣ</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">ID-и донишҷӯ</label>
+                                        <input type="text" name="student_id" class="form-control">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Соли дохилшавӣ</label>
+                                        <input type="number" name="enrollment_year" class="form-control" value="2024">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100 mt-3">
+                            <i class="fas fa-save me-2"></i>Сохтани корбар
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ҚИСМИ 2: Рӯйхати корбарон -->
+        <div class="col-md-7 mb-4">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Рӯйхати корбарон</h5>
+                    <span class="badge bg-primary">{{ total_users }} нафар</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Аватар</th>
+                                    <th>Номи корбарӣ</th>
+                                    <th>Нақш</th>
+                                    <th>Курс</th>
+                                    <th>Телефон</th>
+                                    <th>Амалҳо</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users %}
+                                <tr>
+                                    <td>
+                                        {% if user.avatar %}
+                                            <img src="{{ user.avatar.url }}" alt="{{ user.username }}" 
+                                                 class="rounded-circle" width="40" height="40" style="object-fit: cover;">
+                                        {% else %}
+                                            <div class="avatar-placeholder">{{ user.username|first|upper }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ user.username }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if user.role == 'admin' %}danger{% elif user.role == 'teacher' %}success{% else %}info{% endif %}">
+                                            {{ user.get_role_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ user.course.name|default:"-" }}</td>
+                                    <td>{{ user.phone|default:"-" }}</td>
+                                    <td>
+                                        <a href="{% url 'edit_user' user.id %}" class="btn btn-sm btn-warning" title="Тағйир додан">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'delete_user' user.id %}" class="btn btn-sm btn-danger" 
+                                           onclick="return confirm('Оё шумо мутмаин ҳастед, ки ин корбарро нест кардан мехоҳед?')"
+                                           title="Нест кардан">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center py-4">
+                                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">Ҳеҷ корбаре нест</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-placeholder {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+    
+    .table td {
+        vertical-align: middle;
+    }
+    
+    .btn-sm {
+        margin: 0 2px;
+    }
+</style>
+
+<script>
+// JavaScript барои нишон додани майдонҳо вобаста ба нақш
+document.addEventListener('DOMContentLoaded', function() {
+    const roleSelect = document.getElementById('roleSelect');
+    if (roleSelect) {
+        roleSelect.addEventListener('change', function() {
+            const role = this.value;
+            const teacherFields = document.getElementById('teacherFields');
+            const studentFields = document.getElementById('studentFields');
+            
+            if (role === 'teacher') {
+                teacherFields.style.display = 'block';
+                studentFields.style.display = 'none';
+            } else if (role === 'student') {
+                teacherFields.style.display = 'none';
+                studentFields.style.display = 'block';
+            } else {
+                teacherFields.style.display = 'none';
+                studentFields.style.display = 'none';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

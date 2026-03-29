@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Тағйири категория{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Тағйири категория: {{ category.name }}</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Номи категория</label>
+                            <input type="text" name="name" class="form-control" value="{{ category.name }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Тавсиф</label>
+                            <textarea name="description" class="form-control" rows="3">{{ category.description }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Акси категория (ихтиёрӣ)</label>
+                            {% if category.image %}
+                            <div class="mb-2">
+                                <img src="{{ category.image.url }}" alt="{{ category.name }}" style="max-height: 100px;">
+                            </div>
+                            {% endif %}
+                            <input type="file" name="image" class="form-control" accept="image/*">
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'admin_categories' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Бекор
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save me-2"></i>Сабти тағйирот
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

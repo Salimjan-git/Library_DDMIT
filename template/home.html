@@ -1,0 +1,416 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Хуш омадед{% endblock %}
+
+{% block content %}
+<div class="container-fluid hero-section py-5 mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 fade-in">
+                <h1 class="display-3 fw-bold text-white mb-4">
+                    Китобхонаи <span class="text-warning">онлайн</span>
+                </h1>
+                <p class="lead text-white-50 mb-4">
+                    Ба китобхонаи онлайн хуш омадед! Дар ин ҷо шумо метавонед 
+                    ҳазорҳо китобҳои электрониро пайдо кунед, хонед ва боргирӣ кунед.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'student_books' %}" class="btn btn-warning btn-lg">
+                        <i class="fas fa-book-open me-2"></i>Ҳамаи китобҳо
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i>Воридшавӣ
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 text-center fade-in">
+                <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" 
+                     alt="Library" 
+                     class="img-fluid" 
+                     style="max-height: 400px;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card stat-card bg-primary text-white">
+                <div class="card-body">
+                    <i class="fas fa-book"></i>
+                    <h3>{{ total_books|default:"0" }}</h3>
+                    <p class="mb-0">Китобҳо</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-success text-white">
+                <div class="card-body">
+                    <i class="fas fa-user-graduate"></i>
+                    <h3>{{ total_students|default:"0" }}</h3>
+                    <p class="mb-0">Донишҷӯён</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-warning text-white">
+                <div class="card-body">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <h3>{{ total_teachers|default:"0" }}</h3>
+                    <p class="mb-0">Омӯзгорон</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-info text-white">
+                <div class="card-body">
+                    <i class="fas fa-tags"></i>
+                    <h3>{{ total_categories|default:"0" }}</h3>
+                    <p class="mb-0">Категорияҳо</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2 class="text-white mb-4">
+                <i class="fas fa-clock me-2"></i>Китобҳои охирин
+            </h2>
+            <span class="badge bg-light text-dark p-2">{{ latest_books|length }} китоб</span>
+        </div>
+        
+        {% for book in latest_books %}
+        <div class="col-md-3 mb-4">
+            <div class="card book-card h-100">
+                <div class="book-image-container">
+                    {% if book.image and book.image.url %}
+                        <img src="{{ book.image.url }}" 
+                             alt="{{ book.title }}" 
+                             class="book-cover"
+                             loading="lazy"
+                             onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'default-image\'><i class=\'fas fa-book fa-4x\'></i></div>';">
+                    {% else %}
+                        <div class="default-image">
+                            <i class="fas fa-book fa-4x"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ book.title|truncatechars:30 }}</h5>
+                    <p class="card-text text-muted">
+                        <i class="fas fa-user me-1"></i>{{ book.author|truncatechars:20 }}
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge bg-info">{{ book.category.name|default:"Бе категория" }}</span>
+                        <small class="text-muted">{{ book.year|default:"-" }}</small>
+                    </div>
+                </div>
+                <div class="card-footer bg-white">
+                    {% if user.is_authenticated %}
+                        {% if user.role == 'admin' %}
+                            <a href="{% url 'read_book_with_access' book.id %}" class="btn btn-primary w-100">
+                                <i class="fas fa-book-open me-2"></i>Хондан
+                            </a>
+                        {% else %}
+                            <button class="btn btn-secondary w-100" disabled>
+                                <i class="fas fa-lock me-2"></i>Дастрас нест
+                            </button>
+                            <small class="text-muted d-block mt-1">
+                                Барои дастрасӣ ба админ муроҷиат кунед
+                            </small>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-sign-in-alt me-2"></i>Ворид шавед
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center py-5">
+                <i class="fas fa-info-circle fa-4x mb-3"></i>
+                <h4>Ҳеҷ китобе нест</h4>
+                <p class="mb-0">Аввал китоб илова кунед</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2 class="text-white mb-4">
+                <i class="fas fa-tags me-2"></i>Категорияҳо
+            </h2>
+            <span class="badge bg-light text-dark p-2">{{ categories|length }} категория</span>
+        </div>
+        
+        {% for category in categories %}
+        <div class="col-md-2 mb-3">
+            <div class="card category-card h-100">
+                <div class="card-body text-center">
+                    {% if category.image %}
+                        <img src="{{ category.image.url }}" alt="{{ category.name }}" class="category-img mb-2">
+                    {% else %}
+                        <i class="fas fa-folder fa-3x text-warning mb-2"></i>
+                    {% endif %}
+                    <h6>{{ category.name }}</h6>
+                    <small class="text-muted">{{ category.book_count }} китоб</small>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center py-4">
+                <i class="fas fa-folder-open fa-3x mb-3"></i>
+                <p class="mb-0">Ҳеҷ категория нест</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2 class="text-white mb-4">
+                <i class="fas fa-chalkboard-teacher me-2"></i>Омӯзгорони мо
+            </h2>
+            <span class="badge bg-light text-dark p-2">{{ teachers|length }} нафар</span>
+        </div>
+        
+        {% for teacher in teachers %}
+        <div class="col-md-3 mb-4">
+            <div class="card teacher-card h-100">
+                <div class="card-body text-center">
+                    <div class="teacher-avatar mb-3">
+                        {% if teacher.avatar %}
+                            <img src="{{ teacher.avatar.url }}" alt="{{ teacher.username }}">
+                        {% else %}
+                            <div class="default-avatar">
+                                <span>{{ teacher.username|first|upper }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <h5>{{ teacher.get_full_name|default:teacher.username }}</h5>
+                    <p class="text-muted mb-1">{{ teacher.specialty|default:"Омӯзгор" }}</p>
+                    <p class="small text-warning">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </p>
+                    <button class="btn btn-outline-primary btn-sm w-100" onclick="alert('Маълумот тайёр нест')">
+                        <i class="fas fa-info-circle me-1"></i>Муфассал
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center py-4">
+                <i class="fas fa-chalkboard-teacher fa-3x mb-3"></i>
+                <p class="mb-0">Ҳеҷ омӯзгоре нест</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        margin-top: -1.5rem;
+    }
+    
+    .stat-card {
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.3s;
+        border: none;
+        min-height: 140px;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-card i {
+        position: absolute;
+        right: 15px;
+        bottom: 15px;
+        font-size: 3rem;
+        opacity: 0.3;
+    }
+    
+    .book-card {
+        transition: all 0.3s;
+        border: none;
+        overflow: hidden;
+        border-radius: 15px;
+    }
+    
+    .book-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    }
+    
+    .book-image-container {
+        height: 200px;
+        overflow: hidden;
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-top-left-radius: 15px;
+        border-top-right-radius: 15px;
+    }
+    
+    .book-cover {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s;
+    }
+    
+    .book-cover:hover {
+        transform: scale(1.1);
+    }
+    
+    .default-image {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-size: 3rem;
+    }
+    
+    .category-card {
+        transition: all 0.3s;
+        cursor: pointer;
+        border: none;
+        border-radius: 15px;
+    }
+    
+    .category-card:hover {
+        transform: translateY(-3px);
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .category-card:hover .text-muted {
+        color: white !important;
+    }
+    
+    .category-img {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin: 0 auto;
+    }
+    
+    .teacher-card {
+        transition: transform 0.3s;
+        border: none;
+        border-radius: 15px;
+    }
+    
+    .teacher-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    
+    .teacher-avatar {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 3px solid #667eea;
+    }
+    
+    .teacher-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .default-avatar {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        font-weight: bold;
+    }
+    
+    .fade-in {
+        animation: fadeIn 0.5s ease-out;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .badge {
+        font-size: 0.9rem;
+        padding: 8px 12px;
+    }
+    
+    @media (max-width: 768px) {
+        .hero-section h1 {
+            font-size: 2.5rem;
+        }
+        
+        .stat-card {
+            min-height: 120px;
+        }
+        
+        .stat-card i {
+            font-size: 2.5rem;
+        }
+        
+        .col-md-2 {
+            flex: 0 0 auto;
+            width: 50%;
+        }
+        
+        .d-flex.gap-3 {
+            flex-direction: column;
+        }
+        
+        .d-flex.gap-3 .btn {
+            width: 100%;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .col-md-2 {
+            width: 100%;
+        }
+        
+        h2 {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}

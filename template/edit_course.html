@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Тағйири курс{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Тағйири курс: {{ course.name }}</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Номи курс</label>
+                            <input type="text" name="name" class="form-control" value="{{ course.name }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Соли курс</label>
+                            <select name="year" class="form-control">
+                                <option value="1" {% if course.year == 1 %}selected{% endif %}>Курси 1</option>
+                                <option value="2" {% if course.year == 2 %}selected{% endif %}>Курси 2</option>
+                                <option value="3" {% if course.year == 3 %}selected{% endif %}>Курси 3</option>
+                                <option value="4" {% if course.year == 4 %}selected{% endif %}>Курси 4</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Тавсиф</label>
+                            <textarea name="description" class="form-control" rows="3">{{ course.description }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Акси курс (ихтиёрӣ)</label>
+                            {% if course.image %}
+                            <div class="mb-2">
+                                <img src="{{ course.image.url }}" alt="{{ course.name }}" style="max-height: 100px;">
+                            </div>
+                            {% endif %}
+                            <input type="file" name="image" class="form-control" accept="image/*">
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'admin_courses' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Бекор
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save me-2"></i>Сабти тағйирот
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

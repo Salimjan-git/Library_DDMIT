@@ -1,0 +1,320 @@
+{% extends 'base.html' %}
+
+{% block title %}Саҳифаи донишҷӯ{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Хуш омадед -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-info text-white fade-in">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="avatar-circle me-3">
+                            {% if user.avatar %}
+                                <img src="{{ user.avatar.url }}" alt="{{ user.username }}" class="avatar-img">
+                            {% else %}
+                                <span class="avatar-initials">{{ user.username|first|upper }}</span>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <h3><i class="fas fa-user-graduate me-2"></i>Салом, {{ user.username }}!</h3>
+                            <p class="mb-0">
+                                <i class="fas fa-graduation-cap me-2"></i>
+                                Курси шумо: <strong>{{ user.course.name|default:"Курс муайян нашудааст" }}</strong>
+                                {% if user.course %}
+                                    (Курси {{ user.course.year }})
+                                {% endif %}
+                            </p>
+                            <p class="mb-0 mt-1">
+                                <i class="fas fa-envelope me-2"></i>
+                                Барои дастрасӣ ба китобҳо, ба админ муроҷиат кунед
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ҷустуҷӯи китобҳо -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-search me-2 text-primary"></i>Ҷустуҷӯи китобҳо</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <input type="text" name="search" class="form-control" placeholder="Номи китоб..." value="{{ search }}">
+                        </div>
+                        <div class="col-md-3">
+                            <select name="category" class="form-select">
+                                <option value="">Ҳамаи категорияҳо</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="year" class="form-select">
+                                <option value="">Ҳамаи солҳо</option>
+                                {% for y in years %}
+                                <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>{{ y }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search me-2"></i>Ҷустуҷӯ
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Китобҳо -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="text-white mb-3">
+                <i class="fas fa-book me-2"></i>Китобҳо:
+                <span class="badge bg-light text-dark">{{ books|length }} китоб</span>
+            </h4>
+        </div>
+        
+        {% for book in books %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 book-card">
+                <div class="book-image-container">
+                    {% if book.image %}
+                        <img src="{{ book.image.url }}" alt="{{ book.title }}" class="book-cover">
+                    {% else %}
+                        <div class="default-image">
+                            <i class="fas fa-book fa-4x"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Бейҷи ҳолати дастрасӣ -->
+                    {% if book.has_access %}
+                        <span class="status-badge approved">
+                            <i class="fas fa-check-circle"></i> Дастрас
+                        </span>
+                    {% endif %}
+                </div>
+                
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title mb-0">{{ book.title|truncatechars:30 }}</h5>
+                        <span class="badge bg-primary">{{ book.year }}</span>
+                    </div>
+                    <h6 class="card-subtitle text-muted mb-3">
+                        <i class="fas fa-user me-2"></i>{{ book.author|truncatechars:20 }}
+                    </h6>
+                    
+                    <div class="mb-3">
+                        <span class="badge bg-info me-2">{{ book.category.name }}</span>
+                        <span class="badge bg-secondary">Курси {{ book.course.year }}</span>
+                    </div>
+                    
+                    <p class="card-text small text-muted mb-3">
+                        {{ book.description|default:"Тавсиф мавҷуд нест"|truncatewords:20 }}
+                    </p>
+                    
+                    {% if book.has_access %}
+                        <!-- Агар дастрас бошад -->
+                        <a href="{% url 'read_book' book.id %}" class="btn btn-success w-100">
+                            <i class="fas fa-book-open me-2"></i>Хондан
+                        </a>
+                        {% if book.user_request %}
+                            <small class="text-muted d-block mt-2">
+                                <i class="fas fa-clock me-1"></i>
+                                Вақти боқимонда: {{ book.user_request.time_remaining }}
+                            </small>
+                        {% endif %}
+                    {% else %}
+                        <!-- Агар дастрас набошад -->
+                        <button class="btn btn-secondary w-100" disabled>
+                            <i class="fas fa-lock me-2"></i>Дастрас нест
+                        </button>
+                        <small class="text-muted d-block mt-2">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Барои дастрасӣ ба админ муроҷиат кунед
+                        </small>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-white">
+                    <small class="text-muted">
+                        <i class="fas fa-calendar me-1"></i>ID: {{ book.id }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center py-5">
+                <i class="fas fa-info-circle fa-3x mb-3"></i>
+                <h5>Ҳеҷ китобе ёфт нашуд</h5>
+                <p class="mb-0">Дар система ҳеҷ китобе вуҷуд надорад.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if books.has_other_pages %}
+    <div class="row">
+        <div class="col-12">
+            <nav>
+                <ul class="pagination justify-content-center">
+                    {% if books.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ books.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_year %}&year={{ selected_year }}{% endif %}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for i in books.paginator.page_range %}
+                        {% if books.number == i %}
+                        <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                        {% elif i > books.number|add:'-3' and i < books.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ i }}{% if search %}&search={{ search }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_year %}&year={{ selected_year }}{% endif %}">{{ i }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if books.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ books.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_year %}&year={{ selected_year }}{% endif %}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Тавсияҳо -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-gradient">
+                <div class="card-body text-center py-4">
+                    <i class="fas fa-lightbulb fa-3x text-warning mb-3"></i>
+                    <h4>Китоб мехоҳед хонед?</h4>
+                    <p class="text-white-50 mb-3">Ба администратор муроҷиат кунед, то ба шумо дастрасӣ диҳад.</p>
+                    <button class="btn btn-warning" onclick="alert('Ба админ муроҷиат кунед: admin@kitobxona.tj')">
+                        <i class="fas fa-envelope me-2"></i>Муроҷиат
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-circle {
+        width: 60px;
+        height: 60px;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    
+    .avatar-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .avatar-initials {
+        font-size: 1.8rem;
+        color: white;
+        font-weight: bold;
+    }
+    
+    .book-image-container {
+        height: 200px;
+        position: relative;
+        overflow: hidden;
+        background: #f8f9fa;
+    }
+    
+    .book-cover {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .default-image {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+    
+    .status-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        color: white;
+        z-index: 10;
+    }
+    
+    .status-badge.approved {
+        background: #28a745;
+    }
+    
+    .book-card {
+        transition: all 0.3s;
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .book-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+    
+    .bg-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+    
+    .text-white-50 {
+        color: rgba(255,255,255,0.8);
+    }
+    
+    .page-link {
+        border: none;
+        padding: 10px 15px;
+        margin: 0 5px;
+        border-radius: 10px;
+        color: #667eea;
+    }
+    
+    .page-link:hover {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+    
+    .page-item.active .page-link {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+</style>
+{% endblock %}

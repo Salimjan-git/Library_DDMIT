@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block title %}Таърихи рафтуомад{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-success text-white">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3><i class="fas fa-door-open me-2"></i>Таърихи рафтуомад</h3>
+                        <p class="mb-0">Сабти воридшавӣ ва баромади корбарон</p>
+                    </div>
+                    <a href="{% url 'admin_page' %}" class="btn btn-light">
+                        <i class="fas fa-arrow-left me-2"></i>Бозгашт
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6>Ҳамагӣ</h6>
+                    <h3>{{ total_visits }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6>Имрӯз</h6>
+                    <h3>{{ today_visits }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h6>Дар система</h6>
+                    <h3>{{ active_sessions }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Филтр -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Донишҷӯ</label>
+                            <input type="text" name="student" class="form-control" placeholder="Номи корбарӣ..." value="{{ student_filter }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Аз сана</label>
+                            <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">То сана</label>
+                            <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search me-2"></i>Филтр
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Рӯйхат -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Таърихи рафтуомад</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Донишҷӯ</th>
+                                    <th>ID</th>
+                                    <th>Санаи воридшавӣ</th>
+                                    <th>Санаи баромад</th>
+                                    <th>Давомнокӣ</th>
+                                    <th>Ҳолат</th>
+                                 </thead>
+                            <tbody>
+                                {% for log in visit_logs %}
+                                <tr class="{% if not log.logout_at %}table-warning{% endif %}">
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>
+                                        <strong>{{ log.user.username }}</strong><br>
+                                        <small class="text-muted">{{ log.user.get_full_name|default:log.user.username }}</small>
+                                     </td>
+                                    <td>{{ log.user.id }}</td>
+                                    <td>{{ log.login_at|date:"d.m.Y H:i:s" }}</td>
+                                    <td>
+                                        {% if log.logout_at %}
+                                            {{ log.logout_at|date:"d.m.Y H:i:s" }}
+                                        {% else %}
+                                            <span class="badge bg-warning">Дар система</span>
+                                        {% endif %}
+                                     </td>
+                                     <td>
+                                        {% if log.session_duration %}
+                                            {% if log.session_duration < 60 %}
+                                                {{ log.session_duration }} сония
+                                            {% elif log.session_duration < 3600 %}
+                                                {{ log.session_duration|divisibleby:60 }} дақиқа
+                                            {% else %}
+                                                {{ log.session_duration|divisibleby:3600 }} соат
+                                            {% endif %}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                     </td>
+                                     <td>
+                                        {% if log.logout_at %}
+                                            <span class="badge bg-secondary">Баромад</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">Фаъол</span>
+                                        {% endif %}
+                                     </td>
+                                 </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-5">
+                                        <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                                        <h5 class="text-muted">Ҳеҷ маълумоте нест</h5>
+                                        <p class="text-muted">Барои сабти таърих, аввал корбарон ворид шаванд</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if visit_logs.has_other_pages %}
+                    <nav>
+                        <ul class="pagination justify-content-center">
+                            {% if visit_logs.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ visit_logs.previous_page_number }}{% if student_filter %}&student={{ student_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for i in visit_logs.paginator.page_range %}
+                                {% if visit_logs.number == i %}
+                                <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                                {% elif i > visit_logs.number|add:'-3' and i < visit_logs.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ i }}{% if student_filter %}&student={{ student_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">{{ i }}</a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if visit_logs.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ visit_logs.next_page_number }}{% if student_filter %}&student={{ student_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table td {
+        vertical-align: middle;
+    }
+    
+    .badge {
+        font-size: 0.85rem;
+        padding: 5px 10px;
+    }
+</style>
+{% endblock %}

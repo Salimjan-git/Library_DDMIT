@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+
+{% block title %}Идоракунии китобҳо{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h3><i class="fas fa-book me-2"></i>Идоракунии китобҳо</h3>
+                    <p class="mb-0">Шумораи умумӣ: {{ total_books }} китоб</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <!-- Рӯйхати китобҳо -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Рӯйхати китобҳо</h5>
+                    <span class="badge bg-primary">{{ total_books }} китоб</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Акс</th>
+                                    <th>Ном</th>
+                                    <th>Муаллиф</th>
+                                    <th>Категория</th>
+                                    <th>Курс</th>
+                                    <th>Сол</th>
+                                    <th>Файл</th>
+                                    <th>Амалҳо</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for book in books %}
+                                <tr>
+                                    <td>{{ book.id }}</td>
+                                    <td>
+                                        {% if book.image %}
+                                            <img src="{{ book.image.url }}" alt="{{ book.title }}" width="40" height="40" style="object-fit: cover; border-radius: 5px;">
+                                        {% else %}
+                                            <div class="no-image">📚</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ book.title|truncatechars:30 }}</td>
+                                    <td>{{ book.author|truncatechars:20 }}</td>
+                                    <td>{{ book.category.name }}</td>
+                                    <td>{{ book.course.name }}</td>
+                                    <td>{{ book.year }}</td>
+                                    <td>
+                                        {% if book.file %}
+                                            <a href="{{ book.file.url }}" target="_blank" class="btn btn-sm btn-success" title="Дидани файл">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        {% else %}
+                                            <span class="text-danger">❌</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'edit_book' book.id %}" class="btn btn-sm btn-warning" title="Тағйир додан">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'delete_book' book.id %}" class="btn btn-sm btn-danger" 
+                                           onclick="return confirm('Оё шумо мутмаин ҳастед, ки китоби {{ book.title }}-ро нест кардан мехоҳед?')"
+                                           title="Нест кардан">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="9" class="text-center py-4">
+                                        <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">Ҳеҷ китобе нест</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Иловаи китоби нав -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-plus me-2"></i>Иловаи китоби нав</h5>
+                </div>
+                <div class="card-body">
+                    <!-- МУҲИМ: enctype="multipart/form-data" барои бор кардани файл -->
+                    <form method="post" action="{% url 'add_book' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Номи китоб <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control" required placeholder="Номи китобро ворид кунед">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Муаллиф <span class="text-danger">*</span></label>
+                            <input type="text" name="author" class="form-control" required placeholder="Номи муаллиф">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Категория <span class="text-danger">*</span></label>
+                            <select name="category" class="form-select" required>
+                                <option value="">-- Интихоб кунед --</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Курс <span class="text-danger">*</span></label>
+                            <select name="course" class="form-select" required>
+                                <option value="">-- Интихоб кунед --</option>
+                                {% for course in courses %}
+                                <option value="{{ course.id }}">{{ course.name }} (Курси {{ course.year }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Соли нашр</label>
+                                    <input type="number" name="year" class="form-control" value="2024" min="1900" max="2100">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Саҳифа</label>
+                                    <input type="number" name="pages" class="form-control" value="0" min="0">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Забон</label>
+                            <input type="text" name="language" class="form-control" value="Тоҷикӣ">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Тавсиф</label>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Тавсифи китоб..."></textarea>
+                        </div>
+                        
+                        <!-- МУҲИМ: Барои акси китоб -->
+                        <div class="mb-3">
+                            <label class="form-label">Акси китоб (ихтиёрӣ)</label>
+                            <input type="file" name="image" class="form-control" accept="image/png, image/jpeg, image/jpg, image/gif">
+                            <small class="text-muted">Форматҳо: PNG, JPG, JPEG, GIF</small>
+                        </div>
+                        
+                        <!-- МУҲИМ: Барои файли китоб (PDF) -->
+                        <div class="mb-3">
+                            <label class="form-label">Файли китоб (PDF) <span class="text-danger">*</span></label>
+                            <input type="file" name="file" class="form-control" accept=".pdf, .doc, .docx, .txt" required>
+                            <small class="text-muted">Форматҳо: PDF, DOC, DOCX, TXT</small>
+                        </div>
+                        
+                        <hr>
+                        
+                        <button type="submit" class="btn btn-info w-100">
+                            <i class="fas fa-save me-2"></i>Иловаи китоб
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Маълумот дар бораи китобҳо -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-simple me-2"></i>Омори китобҳо</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <h3>{{ total_books }}</h3>
+                                <p class="text-muted mb-0">Ҳамаи китобҳо</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <h3>{{ categories|length }}</h3>
+                                <p class="text-muted mb-0">Категорияҳо</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <h3>{{ courses|length }}</h3>
+                                <p class="text-muted mb-0">Курсҳо</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <h3>{{ books_with_file }}</h3>
+                                <p class="text-muted mb-0">Китобҳои дорои файл</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .no-image {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .table td {
+        vertical-align: middle;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}Дархостҳои ман{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Сарлавҳа -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-info text-white">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3><i class="fas fa-clock me-2"></i>Дархостҳои ман</h3>
+                        <p class="mb-0">Ҳамаи дархостҳои шумо</p>
+                    </div>
+                    <a href="{% url 'student_page' %}" class="btn btn-light">
+                        <i class="fas fa-arrow-left me-2"></i>Ба китобҳо
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Статистика -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h6>Дар интизорӣ</h6>
+                    <h3>{{ pending_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6>Тасдиқ шуд</h6>
+                    <h3>{{ approved_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6>Дар ҳоли хондан</h6>
+                    <h3>{{ reading_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h6>Анҷом ёфт</h6>
+                    <h3>{{ completed_count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Рӯйхати дархостҳо -->
+    <div class="row">
+        {% for req in requests %}
+        <div class="col-md-6 mb-4">
+            <div class="card request-card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center
+                    {% if req.status == 'approved' %}bg-success text-white
+                    {% elif req.status == 'pending' %}bg-warning
+                    {% elif req.status == 'rejected' %}bg-danger text-white
+                    {% elif req.status == 'expired' %}bg-secondary text-white
+                    {% elif req.status == 'reading' %}bg-primary text-white
+                    {% elif req.status == 'completed' %}bg-info text-white
+                    {% endif %}">
+                    <h5 class="mb-0">{{ req.book.title|truncatechars:30 }}</h5>
+                    <span class="badge bg-light text-dark">{{ req.get_status_display }}</span>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-3">
+                            {% if req.book.image %}
+                                <img src="{{ req.book.image.url }}" alt="{{ req.book.title }}" class="img-fluid rounded">
+                            {% else %}
+                                <div class="no-image">📚</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-9">
+                            <p><strong>Муаллиф:</strong> {{ req.book.author }}</p>
+                            <p>
+                                <strong>Навъи хониш:</strong> 
+                                <span class="badge bg-info">{{ req.get_request_type_display }}</span>
+                            </p>
+                            <p><strong>Давомнокӣ:</strong> {{ req.duration }} соат</p>
+                            <p><strong>Дархост:</strong> {{ req.requested_at|date:"d.m.Y H:i" }}</p>
+                            
+                            {% if req.status == 'approved' %}
+                                <div class="alert alert-success mt-2 p-2">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    Дархост тасдиқ шуд!
+                                    {% if req.request_type == 'zal' %}
+                                        <a href="{% url 'start_reading' req.id %}" class="btn btn-sm btn-primary mt-2 w-100">
+                                            <i class="fas fa-play me-2"></i>Оғози хондан дар толор
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'read_book' req.book.id %}" class="btn btn-sm btn-primary mt-2 w-100">
+                                            <i class="fas fa-book-open me-2"></i>Хондан
+                                        </a>
+                                        <small class="text-muted d-block mt-2">
+                                            <i class="fas fa-clock me-1"></i>
+                                            Вақти боқимонда: {{ req.time_remaining }}
+                                        </small>
+                                    {% endif %}
+                                </div>
+                            {% elif req.status == 'reading' %}
+                                <div class="alert alert-primary mt-2 p-2">
+                                    <i class="fas fa-clock me-2"></i>
+                                    <strong>Дар ҳоли хондан</strong><br>
+                                    <small>Вақти боқимонда: {{ req.time_remaining }}</small>
+                                    <a href="{% url 'read_book' req.book.id %}" class="btn btn-sm btn-light mt-2 w-100">
+                                        <i class="fas fa-book-open me-2"></i>Идомаи хондан
+                                    </a>
+                                </div>
+                            {% elif req.status == 'pending' %}
+                                <div class="alert alert-warning mt-2 p-2">
+                                    <i class="fas fa-hourglass-half me-2"></i>
+                                    Дархост дар интизори тасдиқи админ
+                                </div>
+                            {% elif req.status == 'rejected' %}
+                                <div class="alert alert-danger mt-2 p-2">
+                                    <i class="fas fa-times-circle me-2"></i>
+                                    Дархост рад шуд
+                                    {% if req.notes %}
+                                        <br><small>Сабаб: {{ req.notes }}</small>
+                                    {% endif %}
+                                </div>
+                            {% elif req.status == 'expired' %}
+                                <div class="alert alert-secondary mt-2 p-2">
+                                    <i class="fas fa-hourglass-end me-2"></i>
+                                    Мӯҳлати дархост ба охир расид
+                                </div>
+                            {% elif req.status == 'completed' %}
+                                <div class="alert alert-info mt-2 p-2">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    Китоб хонда шуд
+                                    <br><small>{{ req.end_time|date:"d.m.Y H:i" }}</small>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white">
+                    <small class="text-muted">
+                        <i class="fas fa-calendar me-1"></i> Дархост: {{ req.requested_at|date:"d.m.Y H:i" }}
+                        {% if req.approved_at %}
+                            | <i class="fas fa-check me-1"></i> Тасдиқ: {{ req.approved_at|date:"d.m.Y H:i" }}
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center py-5">
+                <i class="fas fa-inbox fa-4x mb-3"></i>
+                <h4>Шумо ҳеҷ дархосте надоред</h4>
+                <p class="text-muted">Барои дархост кардани китоб, ба саҳифаи китобҳо равед</p>
+                <a href="{% url 'student_page' %}" class="btn btn-primary mt-3">
+                    <i class="fas fa-book me-2"></i>Ба китобҳо
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .no-image {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+    }
+    
+    .request-card {
+        transition: transform 0.3s;
+        border: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .request-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+</style>
+{% endblock %}

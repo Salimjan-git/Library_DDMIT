@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+
+{% block title %}Статистика{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-primary text-white">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3><i class="fas fa-chart-line me-2"></i>Статистикаи китобхона</h3>
+                        <p class="mb-0">Маълумоти пурра дар бораи фаъолияти китобхона</p>
+                    </div>
+                    <a href="{% url 'admin_page' %}" class="btn btn-light">
+                        <i class="fas fa-arrow-left me-2"></i>Бозгашт
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кардҳои статистика -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card bg-info text-white stat-card">
+                <div class="card-body">
+                    <i class="fas fa-user-graduate"></i>
+                    <h2>{{ total_students }}</h2>
+                    <p class="mb-0">Донишҷӯён</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white stat-card">
+                <div class="card-body">
+                    <i class="fas fa-book"></i>
+                    <h2>{{ total_books }}</h2>
+                    <p class="mb-0">Китобҳо</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white stat-card">
+                <div class="card-body">
+                    <i class="fas fa-key"></i>
+                    <h2>{{ total_access }}</h2>
+                    <p class="mb-0">Дастрасӣ дода шуд</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-primary text-white stat-card">
+                <div class="card-body">
+                    <i class="fas fa-door-open"></i>
+                    <h2>{{ total_visits }}</h2>
+                    <p class="mb-0">Рафтуомад</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 30 рӯзи охир -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h6>Дастрасӣ дар 30 рӯз</h6>
+                    <h2>{{ recent_access }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h6>Рафтуомад дар 30 рӯз</h6>
+                    <h2>{{ recent_visits }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h6>Донишҷӯёни фаъол (30 рӯз)</h6>
+                    <h2>{{ active_students }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Китобҳои бештар хондашуда -->
+    <div class="row mb-5">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-trophy me-2 text-warning"></i>Китобҳои бештар хондашуда</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Номи китоб</th>
+                                    <th>Муаллиф</th>
+                                    <th>Шумораи хондан</th>
+                                 </thead>
+                            <tbody>
+                                {% for book in top_books %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ book.title }}</td>
+                                    <td>{{ book.author }}</td>
+                                    <td><span class="badge bg-primary">{{ book.access_count }}</span></td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">Ҳеҷ маълумоте нест</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Рафтуомади рӯзона -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2 text-info"></i>Рафтуомад дар 7 рӯзи охир</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="visitsChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Дастрасӣ дар ҳафта -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2 text-success"></i>Дастрасӣ ба китобҳо дар 7 рӯзи охир</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="accessChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Чарти рафтуомад
+    const visitsCtx = document.getElementById('visitsChart').getContext('2d');
+    new Chart(visitsCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for v in daily_visits %}'{{ v.date }}',{% endfor %}],
+            datasets: [{
+                label: 'Шумораи рафтуомад',
+                data: [{% for v in daily_visits %}{{ v.count }},{% endfor %}],
+                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 }
+                }
+            }
+        }
+    });
+
+    // Чарти дастрасӣ
+    const accessCtx = document.getElementById('accessChart').getContext('2d');
+    new Chart(accessCtx, {
+        type: 'line',
+        data: {
+            labels: [{% for a in weekly_access %}'{{ a.date }}',{% endfor %}],
+            datasets: [{
+                label: 'Шумораи дастрасӣ',
+                data: [{% for a in weekly_access %}{{ a.count }},{% endfor %}],
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 }
+                }
+            }
+        }
+    });
+</script>
+
+<style>
+    .stat-card {
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.3s;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    .stat-card i {
+        position: absolute;
+        right: 15px;
+        bottom: 15px;
+        font-size: 3rem;
+        opacity: 0.3;
+    }
+</style>
+{% endblock %}
