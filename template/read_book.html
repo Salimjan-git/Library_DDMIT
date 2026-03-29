@@ -72,7 +72,7 @@
                         </tr>
                         <tr>
                             <th>Саҳифа:</th>
-                            <td>{{ book.pages|default:"0" }}</td>
+                            <td id="pdf-total-pages-info">{{ book.pages|default:"0" }}</td>
                         </tr>
                         <tr>
                             <th>ID:</th>
@@ -110,70 +110,83 @@
         
         <!-- Қисми рост - Хонандаи китоб -->
         <div class="col-md-9 mb-4">
-            <div class="card">
+            <div class="card" id="pdf-viewer-card">
                 <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="fas fa-book-open me-2"></i>{{ book.title }}</h5>
                     <span class="badge bg-warning text-dark">Танҳо барои хондан</span>
                 </div>
                 
                 <!-- Қисми хондани китоб -->
-                <div class="card-body p-0" style="height: 80vh; background: #f8f9fa;">
+                <div class="card-body p-0" style="background: #2d2d2d; position: relative; display: flex; flex-direction: column; height: 85vh;">
                     {% if book.file %}
                         {% if book.file.url|lower|slice:'-4:' == '.pdf' %}
-                            <iframe 
-                                src="{{ book.file.url }}#toolbar=0&navpanes=0&scrollbar=0&view=FitH" 
-                                width="100%" 
-                                height="100%" 
-                                frameborder="0"
-                                style="background: white;"
-                                allowfullscreen
-                                webkitallowfullscreen
-                                title="{{ book.title }}">
-                            </iframe>
-                            
-                            <script>
-                                document.addEventListener('DOMContentLoaded', function() {
-                                    try {
-                                        const iframe = document.querySelector('iframe');
-                                        if (iframe) {
-                                            iframe.onload = function() {
-                                                try {
-                                                    const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
-                                                    const style = iframeDoc.createElement('style');
-                                                    style.innerHTML = `
-                                                        #download, .download, [title="Download"], [aria-label="Download"],
-                                                        button[data-identity="download"], .toolbarButton#download,
-                                                        .downloadIcon, #chrome-pdf-viewer-download-button {
-                                                            display: none !important;
-                                                            visibility: hidden !important;
-                                                            opacity: 0 !important;
-                                                            pointer-events: none !important;
-                                                        }
-                                                    `;
-                                                    iframeDoc.head.appendChild(style);
-                                                } catch(e) {
-                                                    console.log('Наметавон интерфейсро пинҳон кард');
-                                                }
-                                            };
-                                        }
-                                    } catch(e) {
-                                        console.log('Хатогӣ дар пинҳон кардани тугмаҳо');
-                                    }
-                                });
-                            </script>
+                            <!-- PDF.js Toolbar -->
+                            <div id="pdf-toolbar">
+                                <div class="pdf-toolbar-group">
+                                    <button id="pdf-prev" class="pdf-toolbar-btn" title="Саҳифаи қаблӣ">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <div class="pdf-page-info">
+                                        <input type="number" id="pdf-page-input" min="1" value="1" class="pdf-page-input">
+                                        <span class="pdf-page-separator">аз</span>
+                                        <span id="pdf-page-count">--</span>
+                                    </div>
+                                    <button id="pdf-next" class="pdf-toolbar-btn" title="Саҳифаи оянда">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+
+                                <div class="pdf-toolbar-divider"></div>
+
+                                <div class="pdf-toolbar-group">
+                                    <button id="pdf-zoom-out" class="pdf-toolbar-btn" title="Хурд кардан">
+                                        <i class="fas fa-search-minus"></i>
+                                    </button>
+                                    <span id="pdf-zoom-level" class="pdf-zoom-display">100%</span>
+                                    <button id="pdf-zoom-in" class="pdf-toolbar-btn" title="Калон кардан">
+                                        <i class="fas fa-search-plus"></i>
+                                    </button>
+                                    <button id="pdf-fit-width" class="pdf-toolbar-btn" title="Ба бари саҳифа">
+                                        <i class="fas fa-arrows-alt-h"></i>
+                                    </button>
+                                    <button id="pdf-fit-page" class="pdf-toolbar-btn" title="Ба саҳифаи пурра">
+                                        <i class="fas fa-expand"></i>
+                                    </button>
+                                </div>
+
+                                <div class="pdf-toolbar-divider"></div>
+
+                                <div class="pdf-toolbar-group">
+                                    <button id="pdf-fullscreen" class="pdf-toolbar-btn" title="Экрани пурра">
+                                        <i class="fas fa-expand-arrows-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- PDF Loading Spinner -->
+                            <div id="pdf-loading">
+                                <div class="pdf-loading-content">
+                                    <div class="pdf-spinner"></div>
+                                    <p>Боргузорӣ шуда истодааст...</p>
+                                    <div class="pdf-progress-bar">
+                                        <div id="pdf-progress" class="pdf-progress-fill"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- PDF Canvas Container -->
+                            <div id="pdf-canvas-container">
+                                <canvas id="pdf-canvas"></canvas>
+                            </div>
+
                         {% elif book.file.url|lower|slice:'-4:' == '.txt' %}
                             <div class="p-4" style="height: 100%; overflow-y: auto;">
-                                <pre style="white-space: pre-wrap; font-family: 'Inter', sans-serif;">{{ book.file.read|safe }}</pre>
+                                <pre style="white-space: pre-wrap; font-family: 'Inter', sans-serif; color: #e2e8f0;">{{ book.file.read|safe }}</pre>
                             </div>
                         {% else %}
                             <div class="alert alert-warning m-3">
                                 <i class="fas fa-exclamation-triangle me-2"></i>
                                 Ин намуди файл дар браузер хонда намешавад.
-                                <div class="mt-3">
-                                    <a href="{{ book.file.url }}" class="btn btn-primary" download>
-                                        <i class="fas fa-download me-2"></i>Боргирӣ кардан
-                                    </a>
-                                </div>
                             </div>
                         {% endif %}
                     {% else %}
@@ -232,10 +245,6 @@
         vertical-align: middle;
     }
     
-    iframe {
-        pointer-events: auto;
-    }
-    
     .container-fluid {
         user-select: none;
         -webkit-user-select: none;
@@ -258,19 +267,518 @@
             text-align: center;
         }
     }
+
+    /* ===== PDF.js Viewer Styles ===== */
+
+    #pdf-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 16px;
+        background: linear-gradient(180deg, #3a3a3a 0%, #2a2a2a 100%);
+        border-bottom: 1px solid #1a1a1a;
+        flex-shrink: 0;
+        flex-wrap: wrap;
+        z-index: 10;
+    }
+
+    .pdf-toolbar-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .pdf-toolbar-divider {
+        width: 1px;
+        height: 28px;
+        background: #555;
+        margin: 0 8px;
+    }
+
+    .pdf-toolbar-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        color: #ccc;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .pdf-toolbar-btn:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        transform: scale(1.08);
+    }
+
+    .pdf-toolbar-btn:active {
+        background: rgba(255, 255, 255, 0.2);
+        transform: scale(0.95);
+    }
+
+    .pdf-toolbar-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .pdf-page-info {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #ccc;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .pdf-page-input {
+        width: 48px;
+        height: 30px;
+        border: 1px solid #555;
+        border-radius: 6px;
+        background: #1a1a1a;
+        color: #fff;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 600;
+        outline: none;
+        transition: border-color 0.2s;
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+
+    .pdf-page-input::-webkit-outer-spin-button,
+    .pdf-page-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .pdf-page-input:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.3);
+    }
+
+    .pdf-page-separator {
+        color: #888;
+        font-size: 12px;
+    }
+
+    .pdf-zoom-display {
+        min-width: 50px;
+        text-align: center;
+        color: #ccc;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* Canvas container */
+    #pdf-canvas-container {
+        flex: 1;
+        overflow: auto;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 20px;
+        background: #525659;
+        position: relative;
+    }
+
+    #pdf-canvas {
+        box-shadow: 0 4px 25px rgba(0, 0, 0, 0.5);
+        background: white;
+        display: block;
+    }
+
+    /* Loading overlay */
+    #pdf-loading {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(45, 45, 45, 0.95);
+        z-index: 20;
+        transition: opacity 0.4s ease;
+    }
+
+    #pdf-loading.hidden {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .pdf-loading-content {
+        text-align: center;
+        color: #ccc;
+    }
+
+    .pdf-loading-content p {
+        margin-top: 16px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .pdf-spinner {
+        width: 48px;
+        height: 48px;
+        border: 4px solid rgba(102, 126, 234, 0.2);
+        border-top-color: #667eea;
+        border-radius: 50%;
+        animation: pdfSpin 0.8s linear infinite;
+        margin: 0 auto;
+    }
+
+    @keyframes pdfSpin {
+        to { transform: rotate(360deg); }
+    }
+
+    .pdf-progress-bar {
+        width: 200px;
+        height: 4px;
+        background: #444;
+        border-radius: 2px;
+        margin: 12px auto 0;
+        overflow: hidden;
+    }
+
+    .pdf-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-radius: 2px;
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+
+    /* Fullscreen styles */
+    #pdf-viewer-card.pdf-fullscreen {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 9999 !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+    }
+
+    #pdf-viewer-card.pdf-fullscreen .card-header,
+    #pdf-viewer-card.pdf-fullscreen .card-footer {
+        display: none !important;
+    }
+
+    #pdf-viewer-card.pdf-fullscreen .card-body {
+        height: 100vh !important;
+        border-radius: 0 !important;
+    }
+
+    /* Responsive toolbar */
+    @media (max-width: 576px) {
+        #pdf-toolbar {
+            padding: 6px 8px;
+            gap: 4px;
+        }
+        .pdf-toolbar-btn {
+            width: 32px;
+            height: 32px;
+            font-size: 12px;
+        }
+        .pdf-toolbar-divider {
+            margin: 0 4px;
+        }
+        .pdf-page-input {
+            width: 40px;
+        }
+        .pdf-zoom-display {
+            display: none;
+        }
+    }
 </style>
 
+<!-- PDF.js Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
+<script type="module">
+    // Import PDF.js
+    import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs';
+
+    // Set up the worker
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs';
+
+    // ---------------------
+    // State
+    // ---------------------
+    let pdfDoc = null;
+    let currentPage = 1;
+    let totalPages = 0;
+    let currentScale = 1.0;
+    let rendering = false;
+    let pendingPage = null;
+
+    // ---------------------
+    // DOM elements
+    // ---------------------
+    const canvas = document.getElementById('pdf-canvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    const container = document.getElementById('pdf-canvas-container');
+    const loadingOverlay = document.getElementById('pdf-loading');
+    const progressBar = document.getElementById('pdf-progress');
+    const pageInput = document.getElementById('pdf-page-input');
+    const pageCountSpan = document.getElementById('pdf-page-count');
+    const zoomLevelSpan = document.getElementById('pdf-zoom-level');
+    const totalPagesInfo = document.getElementById('pdf-total-pages-info');
+
+    const btnPrev = document.getElementById('pdf-prev');
+    const btnNext = document.getElementById('pdf-next');
+    const btnZoomIn = document.getElementById('pdf-zoom-in');
+    const btnZoomOut = document.getElementById('pdf-zoom-out');
+    const btnFitWidth = document.getElementById('pdf-fit-width');
+    const btnFitPage = document.getElementById('pdf-fit-page');
+    const btnFullscreen = document.getElementById('pdf-fullscreen');
+
+    // Only run if we have a canvas (i.e. it's a PDF)
+    if (canvas && ctx) {
+        initPdfViewer();
+    }
+
+    function initPdfViewer() {
+        const pdfUrl = '{{ book.file.url }}';
+
+        // Load the PDF
+        const loadingTask = pdfjsLib.getDocument({
+            url: pdfUrl,
+            disableAutoFetch: false,
+            disableStream: false,
+        });
+
+        loadingTask.onProgress = function(progress) {
+            if (progress.total > 0) {
+                const pct = Math.round((progress.loaded / progress.total) * 100);
+                if (progressBar) progressBar.style.width = pct + '%';
+            }
+        };
+
+        loadingTask.promise.then(function(pdf) {
+            pdfDoc = pdf;
+            totalPages = pdf.numPages;
+
+            // Update UI
+            if (pageCountSpan) pageCountSpan.textContent = totalPages;
+            if (pageInput) pageInput.max = totalPages;
+            if (totalPagesInfo) totalPagesInfo.textContent = totalPages;
+
+            // Hide loading
+            if (loadingOverlay) loadingOverlay.classList.add('hidden');
+
+            // Initial render – fit to width
+            fitWidth();
+        }).catch(function(err) {
+            console.error('PDF боргузорӣ хатогӣ:', err);
+            if (loadingOverlay) {
+                loadingOverlay.querySelector('.pdf-loading-content').innerHTML =
+                    '<i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>' +
+                    '<p class="text-warning">Хатогӣ ҳангоми боргузорӣ. Лутфан саҳифаро аз нав кушоед.</p>';
+            }
+        });
+
+        // Wire up controls
+        btnPrev.addEventListener('click', () => goToPage(currentPage - 1));
+        btnNext.addEventListener('click', () => goToPage(currentPage + 1));
+        btnZoomIn.addEventListener('click', () => setZoom(currentScale + 0.25));
+        btnZoomOut.addEventListener('click', () => setZoom(currentScale - 0.25));
+        btnFitWidth.addEventListener('click', fitWidth);
+        btnFitPage.addEventListener('click', fitPage);
+        btnFullscreen.addEventListener('click', toggleFullscreen);
+
+        pageInput.addEventListener('change', function() {
+            const val = parseInt(this.value, 10);
+            if (val >= 1 && val <= totalPages) {
+                goToPage(val);
+            } else {
+                this.value = currentPage;
+            }
+        });
+
+        pageInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                this.blur();
+                const val = parseInt(this.value, 10);
+                if (val >= 1 && val <= totalPages) {
+                    goToPage(val);
+                } else {
+                    this.value = currentPage;
+                }
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.target.tagName === 'INPUT') return;
+
+            switch(e.key) {
+                case 'ArrowLeft':
+                case 'ArrowUp':
+                    e.preventDefault();
+                    goToPage(currentPage - 1);
+                    break;
+                case 'ArrowRight':
+                case 'ArrowDown':
+                    e.preventDefault();
+                    goToPage(currentPage + 1);
+                    break;
+                case '+':
+                case '=':
+                    if (e.ctrlKey) {
+                        e.preventDefault();
+                        setZoom(currentScale + 0.25);
+                    }
+                    break;
+                case '-':
+                    if (e.ctrlKey) {
+                        e.preventDefault();
+                        setZoom(currentScale - 0.25);
+                    }
+                    break;
+            }
+        });
+
+        // Re-render on window resize (debounced)
+        let resizeTimer;
+        window.addEventListener('resize', function() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (pdfDoc) renderPage(currentPage);
+            }, 250);
+        });
+    }
+
+    // ---------------------
+    // Rendering
+    // ---------------------
+    function renderPage(pageNum) {
+        if (rendering) {
+            pendingPage = pageNum;
+            return;
+        }
+        rendering = true;
+
+        pdfDoc.getPage(pageNum).then(function(page) {
+            const viewport = page.getViewport({ scale: currentScale });
+            const outputScale = window.devicePixelRatio || 1;
+
+            canvas.width = Math.floor(viewport.width * outputScale);
+            canvas.height = Math.floor(viewport.height * outputScale);
+            canvas.style.width = Math.floor(viewport.width) + 'px';
+            canvas.style.height = Math.floor(viewport.height) + 'px';
+
+            const transform = outputScale !== 1
+                ? [outputScale, 0, 0, outputScale, 0, 0]
+                : null;
+
+            const renderContext = {
+                canvasContext: ctx,
+                viewport: viewport,
+                transform: transform,
+            };
+
+            page.render(renderContext).promise.then(function() {
+                rendering = false;
+
+                // Update UI state
+                currentPage = pageNum;
+                if (pageInput) pageInput.value = currentPage;
+                if (btnPrev) btnPrev.disabled = currentPage <= 1;
+                if (btnNext) btnNext.disabled = currentPage >= totalPages;
+                if (zoomLevelSpan) zoomLevelSpan.textContent = Math.round(currentScale * 100) + '%';
+
+                // Scroll container to top after render
+                if (container) container.scrollTop = 0;
+
+                // Render any pending page
+                if (pendingPage !== null) {
+                    const p = pendingPage;
+                    pendingPage = null;
+                    renderPage(p);
+                }
+            });
+        });
+    }
+
+    // ---------------------
+    // Navigation
+    // ---------------------
+    function goToPage(num) {
+        if (num < 1 || num > totalPages || !pdfDoc) return;
+        renderPage(num);
+    }
+
+    // ---------------------
+    // Zoom
+    // ---------------------
+    function setZoom(newScale) {
+        if (newScale < 0.25) newScale = 0.25;
+        if (newScale > 5.0) newScale = 5.0;
+        currentScale = newScale;
+        if (pdfDoc) renderPage(currentPage);
+    }
+
+    function fitWidth() {
+        if (!pdfDoc || !container) return;
+        pdfDoc.getPage(currentPage || 1).then(function(page) {
+            const viewport = page.getViewport({ scale: 1.0 });
+            const containerWidth = container.clientWidth - 40; // 20px padding each side
+            currentScale = containerWidth / viewport.width;
+            renderPage(currentPage || 1);
+        });
+    }
+
+    function fitPage() {
+        if (!pdfDoc || !container) return;
+        pdfDoc.getPage(currentPage || 1).then(function(page) {
+            const viewport = page.getViewport({ scale: 1.0 });
+            const containerWidth = container.clientWidth - 40;
+            const containerHeight = container.clientHeight - 40;
+            const scaleW = containerWidth / viewport.width;
+            const scaleH = containerHeight / viewport.height;
+            currentScale = Math.min(scaleW, scaleH);
+            renderPage(currentPage || 1);
+        });
+    }
+
+    // ---------------------
+    // Fullscreen
+    // ---------------------
+    function toggleFullscreen() {
+        const card = document.getElementById('pdf-viewer-card');
+        if (!card) return;
+        card.classList.toggle('pdf-fullscreen');
+        const icon = btnFullscreen.querySelector('i');
+        if (card.classList.contains('pdf-fullscreen')) {
+            icon.className = 'fas fa-compress-arrows-alt';
+            // Re-fit after going fullscreen
+            setTimeout(fitWidth, 100);
+        } else {
+            icon.className = 'fas fa-expand-arrows-alt';
+            setTimeout(fitWidth, 100);
+        }
+    }
+</script>
+
 <script>
+    // Security measures (kept from original)
     (function() {
         'use strict';
-        
+
         document.addEventListener('contextmenu', function(e) {
-            if (e.target.closest('iframe') || e.target.closest('.card-body')) {
+            if (e.target.closest('#pdf-canvas-container') || e.target.closest('.card-body')) {
                 e.preventDefault();
                 return false;
             }
         });
-        
+
         document.addEventListener('keydown', function(e) {
             if (e.key === 'F12') {
                 e.preventDefault();
@@ -297,7 +805,7 @@
                 return false;
             }
         });
-        
+
         let warningShown = false;
         window.addEventListener('beforeunload', function(e) {
             if (!warningShown) {
@@ -307,10 +815,6 @@
                 setTimeout(() => warningShown = false, 1000);
             }
         });
-        
-        if (navigator.userAgent.indexOf('Safari') !== -1 && navigator.userAgent.indexOf('Chrome') === -1) {
-            console.log('Safari браузер ошкор шуд');
-        }
     })();
 </script>
 {% endblock %}
