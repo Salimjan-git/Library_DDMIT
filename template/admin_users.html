@@ -8,9 +8,14 @@
     <div class="row mb-4">
         <div class="col-12">
             <div class="card bg-primary text-white">
-                <div class="card-body">
-                    <h3><i class="fas fa-users me-2"></i>Идоракунии корбарон</h3>
-                    <p class="mb-0">Шумораи умумӣ: {{ total_users }} нафар</p>
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3><i class="fas fa-users me-2"></i>Идоракунии корбарон</h3>
+                        <p class="mb-0">Шумораи умумӣ: {{ total_users }} нафар</p>
+                    </div>
+                    <a href="{% url 'admin_page' %}" class="btn btn-light">
+                        <i class="fas fa-arrow-left me-2"></i>Бозгашт
+                    </a>
                 </div>
             </div>
         </div>
@@ -21,7 +26,7 @@
         <div class="col-md-3">
             <div class="card bg-info text-white">
                 <div class="card-body">
-                    <h6>Админҳо</h6>
+                    <h6 class="text-white-50">Админҳо</h6>
                     <h3>{{ admins_count }}</h3>
                 </div>
             </div>
@@ -29,7 +34,7 @@
         <div class="col-md-3">
             <div class="card bg-success text-white">
                 <div class="card-body">
-                    <h6>Омӯзгорон</h6>
+                    <h6 class="text-white-50">Омӯзгорон</h6>
                     <h3>{{ teachers_count }}</h3>
                 </div>
             </div>
@@ -37,7 +42,7 @@
         <div class="col-md-3">
             <div class="card bg-warning text-white">
                 <div class="card-body">
-                    <h6>Донишҷӯён</h6>
+                    <h6 class="text-white-50">Донишҷӯён</h6>
                     <h3>{{ students_count }}</h3>
                 </div>
             </div>
@@ -45,8 +50,67 @@
         <div class="col-md-3">
             <div class="card bg-secondary text-white">
                 <div class="card-body">
-                    <h6>Ҳамагӣ</h6>
+                    <h6 class="text-white-50">Ҳамагӣ</h6>
                     <h3>{{ total_users }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ФИЛТР -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2 text-primary"></i>Филтр кардан</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Ҷустуҷӯ</label>
+                            <input type="text" name="search" class="form-control" placeholder="Ном, насаб, номи корбарӣ..." value="{{ search }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Нақш</label>
+                            <select name="role" class="form-select">
+                                <option value="">Ҳама</option>
+                                <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Админ</option>
+                                <option value="teacher" {% if role_filter == 'teacher' %}selected{% endif %}>Омӯзгор</option>
+                                <option value="student" {% if role_filter == 'student' %}selected{% endif %}>Донишҷӯ</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Ҳолат</label>
+                            <select name="status" class="form-select">
+                                <option value="">Ҳама</option>
+                                <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Фаъол</option>
+                                <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Ғайрифаъол</option>
+                                <option value="blocked" {% if status_filter == 'blocked' %}selected{% endif %}>Блокшуда</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Факултет</label>
+                            <select name="faculty" class="form-select">
+                                <option value="">Ҳамаи факултетҳо</option>
+                                {% for faculty in faculties %}
+                                <option value="{{ faculty.id }}" {% if faculty_filter == faculty.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ faculty.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-search me-2"></i>Филтр
+                                </button>
+                                <a href="{% url 'admin_users' %}" class="btn btn-secondary">
+                                    <i class="fas fa-redo me-2"></i>Тоза
+                                </a>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
@@ -60,28 +124,51 @@
                     <h5 class="mb-0"><i class="fas fa-user-plus me-2"></i>Иловаи корбари нав</h5>
                 </div>
                 <div class="card-body">
-                    <!-- МУҲИМ: enctype="multipart/form-data" -->
                     <form method="post" enctype="multipart/form-data">
                         {% csrf_token %}
                         <input type="hidden" name="add_user" value="1">
                         
-                        <!-- Маълумоти асосӣ -->
+                        <!-- Номи корбарӣ (username) - ҲАТМӢ -->
+                        <div class="mb-3">
+                            <label class="form-label">Номи корбарӣ (Username) <span class="text-danger">*</span></label>
+                            <input type="text" name="username" class="form-control" required 
+                                   placeholder="Масалан: john_doe">
+                            <small class="text-muted">Ин ном барои воридшавӣ истифода мешавад</small>
+                        </div>
+                        
+                        <!-- Ном ва насаб -->
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">Номи корбарӣ <span class="text-danger">*</span></label>
-                                    <input type="text" name="username" class="form-control" required>
+                                    <label class="form-label">Ном (First Name)</label>
+                                    <input type="text" name="first_name" class="form-control" placeholder="Ном">
                                 </div>
                             </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Насаб (Last Name)</label>
+                                    <input type="text" name="last_name" class="form-control" placeholder="Насаб">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Парол ва Email -->
+                        <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label">Парол <span class="text-danger">*</span></label>
                                     <input type="password" name="password" class="form-control" required>
                                 </div>
                             </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" name="email" class="form-control" placeholder="example@mail.com">
+                                </div>
+                            </div>
                         </div>
                         
-                        <!-- Нақш ва курс -->
+                        <!-- Нақш -->
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
@@ -95,22 +182,98 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">Курс</label>
-                                    <select name="course" class="form-control">
-                                        <option value="">Интихоб кунед</option>
-                                        {% for course in courses %}
-                                        <option value="{{ course.id }}">{{ course.name }} (Курси {{ course.year }})</option>
-                                        {% endfor %}
+                                    <label class="form-label">Ҳолат</label>
+                                    <select name="status" class="form-control">
+                                        <option value="active">Фаъол</option>
+                                        <option value="inactive">Ғайрифаъол</option>
+                                        <option value="blocked">Блокшуда</option>
                                     </select>
                                 </div>
                             </div>
                         </div>
                         
-                        <!-- АВАТАР - МУҲИМ -->
+                        <!-- Барои донишҷӯ: ИНТИХОБИ ИХТИСОС ВА СОЛИ КУРС -->
+                        <div id="studentFields">
+                            <hr>
+                            <h6>Маълумоти донишҷӯӣ</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Ихтисос <span class="text-danger">*</span></label>
+                                        <select name="specialization_id" class="form-select">
+                                            <option value="">Интихоб кунед</option>
+                                            {% for spec in specializations %}
+                                            <option value="{{ spec.id }}" title="{{ spec.name }} ({{ spec.faculty.name }})">
+                                                {% if spec.code %}
+                                                    {{ spec.code }} - {{ spec.name }}
+                                                {% else %}
+                                                    {{ spec.name }}
+                                                {% endif %}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                        <small class="text-muted">Рамз ва номи ихтисос</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Соли курс <span class="text-danger">*</span></label>
+                                        <select name="course_year" class="form-select">
+                                            <option value="">Интихоб кунед</option>
+                                            <option value="1">Курси 1</option>
+                                            <option value="2">Курси 2</option>
+                                            <option value="3">Курси 3</option>
+                                            <option value="4">Курси 4</option>
+                                        </select>
+                                        <small class="text-muted">Соли таҳсили донишҷӯ</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">ID-и донишҷӯ</label>
+                                        <input type="text" name="student_id" class="form-control" placeholder="STU-2024-001">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Соли дохилшавӣ</label>
+                                        <input type="number" name="enrollment_year" class="form-control" value="2024">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Барои омӯзгор -->
+                        <div id="teacherFields" style="display: none;">
+                            <hr>
+                            <h6>Маълумоти омӯзгорӣ</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Ихтисос</label>
+                                        <input type="text" name="specialty" class="form-control" placeholder="Масалан: Математика">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Солҳои таҷриба</label>
+                                        <input type="number" name="experience" class="form-control" value="0">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Дараҷа</label>
+                                <input type="text" name="degree" class="form-control" placeholder="Масалан: Номзади илмҳо">
+                            </div>
+                        </div>
+                        
+                        <!-- Аватар -->
                         <div class="mb-3">
                             <label class="form-label">Аватар (акс)</label>
                             <input type="file" name="avatar" class="form-control" accept="image/*">
-                            <small class="text-muted">Форматҳои иҷозатшуда: PNG, JPG, JPEG, GIF</small>
+                            <small class="text-muted">Формат: PNG, JPG, JPEG, GIF</small>
                         </div>
                         
                         <!-- Телефон ва санаи таваллуд -->
@@ -118,7 +281,7 @@
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label">Телефон</label>
-                                    <input type="text" name="phone" class="form-control">
+                                    <input type="text" name="phone" class="form-control" placeholder="+992 123 456 789">
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -132,57 +295,13 @@
                         <!-- Суроға -->
                         <div class="mb-3">
                             <label class="form-label">Суроға</label>
-                            <textarea name="address" class="form-control" rows="2"></textarea>
+                            <textarea name="address" class="form-control" rows="2" placeholder="Суроғаи доимӣ..."></textarea>
                         </div>
                         
-                        <!-- Маълумоти иловагӣ -->
+                        <!-- Маълумот дар бораи худ -->
                         <div class="mb-3">
                             <label class="form-label">Маълумот дар бораи худ</label>
-                            <textarea name="bio" class="form-control" rows="2"></textarea>
-                        </div>
-                        
-                        <!-- Майдонҳои барои омӯзгор (пинҳон) -->
-                        <div id="teacherFields" style="display: none;">
-                            <hr>
-                            <h6>Маълумоти омӯзгорӣ</h6>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label class="form-label">Ихтисос</label>
-                                        <input type="text" name="specialty" class="form-control">
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label class="form-label">Солҳои таҷриба</label>
-                                        <input type="number" name="experience" class="form-control" value="0">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label">Дараҷа</label>
-                                <input type="text" name="degree" class="form-control">
-                            </div>
-                        </div>
-                        
-                        <!-- Майдонҳои барои донишҷӯ (пинҳон) -->
-                        <div id="studentFields">
-                            <hr>
-                            <h6>Маълумоти донишҷӯӣ</h6>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label class="form-label">ID-и донишҷӯ</label>
-                                        <input type="text" name="student_id" class="form-control">
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label class="form-label">Соли дохилшавӣ</label>
-                                        <input type="number" name="enrollment_year" class="form-control" value="2024">
-                                    </div>
-                                </div>
-                            </div>
+                            <textarea name="bio" class="form-control" rows="2" placeholder="Маълумоти иловагӣ..."></textarea>
                         </div>
                         
                         <button type="submit" class="btn btn-success w-100 mt-3">
@@ -198,7 +317,7 @@
             <div class="card">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="fas fa-list me-2"></i>Рӯйхати корбарон</h5>
-                    <span class="badge bg-primary">{{ total_users }} нафар</span>
+                    <span class="badge bg-primary">{{ users|length }} нафар</span>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
@@ -207,53 +326,124 @@
                                 <tr>
                                     <th>Аватар</th>
                                     <th>Номи корбарӣ</th>
+                                    <th>Ном</th>
+                                    <th>Насаб</th>
+                                    <th>Номи пурра</th>
                                     <th>Нақш</th>
+                                    <th>Факултет</th>
+                                    <th>Ихтисос</th>
                                     <th>Курс</th>
                                     <th>Телефон</th>
+                                    <th>Ҳолат</th>
                                     <th>Амалҳо</th>
-                                </tr>
-                            </thead>
+                                 </thead>
                             <tbody>
                                 {% for user in users %}
-                                <tr>
-                                    <td>
+                                <tr class="{% if user.status == 'blocked' %}table-danger{% endif %}">
+                                     <td class="text-center">
                                         {% if user.avatar %}
                                             <img src="{{ user.avatar.url }}" alt="{{ user.username }}" 
                                                  class="rounded-circle" width="40" height="40" style="object-fit: cover;">
                                         {% else %}
                                             <div class="avatar-placeholder">{{ user.username|first|upper }}</div>
                                         {% endif %}
-                                    </td>
-                                    <td>{{ user.username }}</td>
-                                    <td>
+                                      </td>
+                                      <td><strong>{{ user.username }}</strong></td>
+                                      <td>{{ user.first_name|default:"-" }}</td>
+                                      <td>{{ user.last_name|default:"-" }}</td>
+                                      <td><strong>{{ user.get_full_name|default:"-" }}</strong></td>
+                                      <td>
                                         <span class="badge bg-{% if user.role == 'admin' %}danger{% elif user.role == 'teacher' %}success{% else %}info{% endif %}">
                                             {{ user.get_role_display }}
                                         </span>
-                                    </td>
-                                    <td>{{ user.course.name|default:"-" }}</td>
-                                    <td>{{ user.phone|default:"-" }}</td>
-                                    <td>
-                                        <a href="{% url 'edit_user' user.id %}" class="btn btn-sm btn-warning" title="Тағйир додан">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                        <a href="{% url 'delete_user' user.id %}" class="btn btn-sm btn-danger" 
-                                           onclick="return confirm('Оё шумо мутмаин ҳастед, ки ин корбарро нест кардан мехоҳед?')"
-                                           title="Нест кардан">
-                                            <i class="fas fa-trash"></i>
-                                        </a>
-                                    </td>
-                                </tr>
+                                      </td>
+                                      <td>{{ user.specialization.faculty.name|default:"-" }}</td>
+                                      <td>
+                                        {% if user.role == 'teacher' %}
+                                            {{ user.specialty|default:"-" }}
+                                        {% else %}
+                                            {% if user.specialization.code %}
+                                                {{ user.specialization.code }} - {{ user.specialization.name|default:"-" }}
+                                            {% else %}
+                                                {{ user.specialization.name|default:"-" }}
+                                            {% endif %}
+                                        {% endif %}
+                                      </td>
+                                      <td>
+                                        {% if user.course_year %}
+                                            Курси {{ user.course_year }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                      </td>
+                                      <td>{{ user.phone|default:"-" }}</td>
+                                      <td>
+                                        {% if user.status == 'active' %}
+                                            <span class="badge bg-success">Фаъол</span>
+                                        {% elif user.status == 'blocked' %}
+                                            <span class="badge bg-danger">Блокшуда</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Ғайрифаъол</span>
+                                        {% endif %}
+                                      </td>
+                                      <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'edit_user' user.id %}" class="btn btn-sm btn-warning" title="Тағйир додан">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'delete_user' user.id %}" class="btn btn-sm btn-danger" 
+                                               onclick="return confirm('Оё шумо мутмаин ҳастед, ки ин корбарро нест кардан мехоҳед?')"
+                                               title="Нест кардан">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                      </td>
+                                 </tr>
                                 {% empty %}
-                                <tr>
-                                    <td colspan="6" class="text-center py-4">
-                                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
-                                        <p class="text-muted">Ҳеҷ корбаре нест</p>
+                                 <tr>
+                                    <td colspan="12" class="text-center py-5">
+                                        <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                                        <h5 class="text-muted">Ҳеҷ корбаре нест</h5>
+                                        <p class="text-muted">Аввал корбар илова кунед</p>
                                     </td>
-                                </tr>
+                                 </tr>
                                 {% endfor %}
                             </tbody>
                         </table>
                     </div>
+                    
+                    <!-- Pagination -->
+                    {% if users.has_other_pages %}
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if users.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ users.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if faculty_filter %}&faculty={{ faculty_filter }}{% endif %}">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for i in users.paginator.page_range %}
+                                {% if users.number == i %}
+                                <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                                {% elif i > users.number|add:'-3' and i < users.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ i }}{% if search %}&search={{ search }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if faculty_filter %}&faculty={{ faculty_filter }}{% endif %}">{{ i }}</a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if users.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ users.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if role_filter %}&role={{ role_filter }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if faculty_filter %}&faculty={{ faculty_filter }}{% endif %}">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -264,7 +454,7 @@
     .avatar-placeholder {
         width: 40px;
         height: 40px;
-        background: linear-gradient(135deg, #667eea, #764ba2);
+        background: linear-gradient(135deg, #16a34a, #15803d);
         color: white;
         border-radius: 50%;
         display: flex;
@@ -278,13 +468,33 @@
         vertical-align: middle;
     }
     
-    .btn-sm {
-        margin: 0 2px;
+    .btn-group {
+        gap: 5px;
+    }
+    
+    .text-white-50 {
+        color: rgba(255,255,255,0.8);
+    }
+    
+    .card-header.bg-primary {
+        background: linear-gradient(135deg, #16a34a, #15803d) !important;
+    }
+    
+    select.form-select, input.form-control, textarea.form-control {
+        border-radius: 10px;
+    }
+    
+    .btn-success {
+        background: linear-gradient(135deg, #16a34a, #15803d);
+        border: none;
+    }
+    
+    .btn-success:hover {
+        background: linear-gradient(135deg, #15803d, #14532d);
     }
 </style>
 
 <script>
-// JavaScript барои нишон додани майдонҳо вобаста ба нақш
 document.addEventListener('DOMContentLoaded', function() {
     const roleSelect = document.getElementById('roleSelect');
     if (roleSelect) {
@@ -304,6 +514,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 studentFields.style.display = 'none';
             }
         });
+        // Барои иҷрои аввала
+        roleSelect.dispatchEvent(new Event('change'));
     }
 });
 </script>

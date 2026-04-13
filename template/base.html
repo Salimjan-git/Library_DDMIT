@@ -1,691 +1,710 @@
 <!DOCTYPE html>
 <html lang="tg">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Китобхона - {% block title %}{% endblock %}</title>
-    
+    <link rel="icon" type="image/png" href="/media/logo-dtmik.png">
+
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
+
     <style>
+        :root {
+            --green-50: #f0fdf4;
+            --green-100: #dcfce7;
+            --green-200: #bbf7d0;
+            --green-300: #86efac;
+            --green-400: #4ade80;
+            --green-500: #22c55e;
+            --green-600: #16a34a;
+            --green-700: #15803d;
+            --green-800: #166534;
+            --green-900: #14532d;
+            --white: #ffffff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-700: #374151;
+            --gray-900: #111827;
+            --sidebar-width: 280px;
+            --transition-speed: 0.3s;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             font-family: 'Inter', sans-serif;
         }
-        
+
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: var(--gray-50);
+            min-height: 100vh;
+            color: var(--gray-900);
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(135deg, var(--green-900) 0%, var(--green-800) 100%);
+            color: white;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 1050;
+            transition: transform var(--transition-speed) ease;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 0;
+            box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-brand {
+            padding: 0 24px 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white !important;
+        }
+
+        .sidebar-brand img {
+            height: 48px;
+            width: auto;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.2));
+        }
+
+        .sidebar-brand span {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 12px;
+        }
+
+        .sidebar-nav::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .nav-group-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: var(--green-300);
+            margin: 24px 16px 12px;
+            letter-spacing: 1px;
+            opacity: 0.7;
+        }
+
+        .nav-link-sidebar {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: rgba(255, 255, 255, 0.8) !important;
+            text-decoration: none;
+            border-radius: 12px;
+            margin-bottom: 4px;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .nav-link-sidebar i {
+            width: 24px;
+            font-size: 1.2rem;
+            margin-right: 12px;
+            opacity: 0.8;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-link-sidebar:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white !important;
+            transform: translateX(4px);
+        }
+
+        .nav-link-sidebar:hover i {
+            transform: scale(1.1);
+            opacity: 1;
+        }
+
+        .nav-link-sidebar.active {
+            background: var(--green-500);
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        }
+
+        .sidebar-footer {
+            padding: 24px 16px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: auto;
+        }
+
+        .user-profile-mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            margin-bottom: 16px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--green-600);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--green-300);
+            display: block;
+        }
+
+        /* ===== MAIN WRAPPER ===== */
+        .main-wrapper {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            transition: margin-left var(--transition-speed) ease;
+            display: flex;
+            flex-direction: column;
             min-height: 100vh;
             position: relative;
         }
-        
-        .navbar {
-            background: rgba(255, 255, 255, 0.98);
-            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
-            padding: 15px 0;
+
+        /* ===== MOBILE HEADER ===== */
+        .mobile-header {
+            display: none;
+            background: white;
+            padding: 12px 20px;
             position: sticky;
             top: 0;
             z-index: 1000;
-            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            align-items: center;
+            justify-content: space-between;
         }
-        
-        .navbar-brand {
-            font-weight: 700;
-            font-size: 1.8rem;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            transition: transform 0.3s ease;
-        }
-        
-        .navbar-brand:hover {
-            transform: scale(1.05);
-        }
-        
-        .navbar-brand i {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        
-        .nav-link {
-            font-weight: 500;
-            color: #2d3748 !important;
-            margin: 0 5px;
-            padding: 10px 15px !important;
-            border-radius: 10px;
-            transition: all 0.3s ease;
-            position: relative;
-        }
-        
-        .nav-link:hover {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white !important;
-            transform: translateY(-2px);
-        }
-        
-        .nav-link i {
-            margin-right: 8px;
-        }
-        
-        .dropdown-menu {
+
+        .sidebar-toggler {
+            background: var(--green-50);
             border: none;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-            padding: 10px;
-            min-width: 250px;
-            animation: dropdownFade 0.3s ease;
+            color: var(--green-700);
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: background 0.2s;
         }
-        
-        @keyframes dropdownFade {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+
+        .sidebar-toggler:hover {
+            background: var(--green-100);
         }
-        
-        .dropdown-item {
-            padding: 12px 20px;
-            border-radius: 10px;
-            transition: all 0.3s ease;
+
+        /* ===== BACKGROUND WATERMARK ===== */
+        .bg-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: -1;
+            opacity: 0.05;
+            pointer-events: none;
+            width: 60vmin;
+            height: 60vmin;
         }
-        
-        .dropdown-item:hover {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            transform: translateX(5px);
+
+        .bg-watermark img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: grayscale(1);
         }
-        
-        .dropdown-item i {
-            width: 25px;
-            margin-right: 10px;
+
+        /* ===== CARDS & UI COMPONENTS ===== */
+        .container-fluid {
+            padding: 24px 40px;
         }
-        
+
         .card {
             border: none;
             border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
             background: white;
+            overflow: hidden;
+            border: 1px solid rgba(22, 163, 74, 0.05);
         }
-        
+
         .card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 12px 30px rgba(22, 163, 74, 0.08);
         }
-        
+
         .card-header {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            border-bottom: none;
-            padding: 15px 20px;
+            background: transparent;
+            border-bottom: 1px solid var(--gray-100);
+            padding: 20px 24px;
         }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            border: none;
-            border-radius: 10px;
-            padding: 10px 25px;
-            font-weight: 500;
-            transition: all 0.3s ease;
+
+        .card-header h4,
+        .card-header h5 {
+            color: var(--gray-900);
+            margin: 0;
+            font-weight: 700;
         }
-        
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
-        }
-        
-        .btn-success {
-            background: linear-gradient(135deg, #48bb78, #38a169);
-            border: none;
-            border-radius: 10px;
-            padding: 10px 25px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-        
-        .btn-success:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(72, 187, 120, 0.4);
-        }
-        
-        .btn-warning {
-            background: linear-gradient(135deg, #ed8936, #dd6b20);
-            border: none;
-            color: white;
-            border-radius: 10px;
-            padding: 10px 25px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-        
-        .btn-warning:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(237, 137, 54, 0.4);
-        }
-        
-        .btn-info {
-            background: linear-gradient(135deg, #4299e1, #3182ce);
-            border: none;
-            color: white;
-            border-radius: 10px;
-            padding: 10px 25px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-        
-        .btn-info:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(66, 153, 225, 0.4);
-        }
-        
-        .btn-danger {
-            background: linear-gradient(135deg, #f56565, #e53e3e);
-            border: none;
-            border-radius: 10px;
-            padding: 10px 25px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-        
-        .btn-danger:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(245, 101, 101, 0.4);
-        }
-        
-        .btn-outline-light {
-            border: 2px solid white;
-            color: white;
-            border-radius: 10px;
-            padding: 10px 25px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-        
-        .btn-outline-light:hover {
-            background: white;
-            color: #667eea;
-            transform: translateY(-2px);
-        }
-        
-        .alert {
-            border-radius: 15px;
-            border: none;
-            padding: 15px 20px;
-            animation: slideIn 0.5s ease;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-        }
-        
-        @keyframes slideIn {
-            from {
-                transform: translateY(-20px);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-        
-        .alert-success {
-            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
-            color: #1a5a3a;
-        }
-        
-        .alert-danger {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: #7a1a1a;
-        }
-        
-        .alert-warning {
-            background: linear-gradient(135deg, #ffe49e 0%, #ffb88e 100%);
-            color: #7a5a1a;
-        }
-        
-        .alert-info {
-            background: linear-gradient(135deg, #a0e7ff 0%, #89b6ff 100%);
-            color: #1a4b7a;
-        }
-        
-        .form-control, .form-select {
-            border: 2px solid #e2e8f0;
+
+        /* ===== BUTTONS ===== */
+        .btn {
             border-radius: 12px;
-            padding: 12px 15px;
-            transition: all 0.3s ease;
+            padding: 10px 24px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        
-        .form-control:focus, .form-select:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-            outline: none;
+
+        .btn-primary {
+            background: var(--green-600);
+            border: none;
         }
-        
-        .form-label {
-            font-weight: 500;
-            color: #4a5568;
-            margin-bottom: 8px;
+
+        .btn-primary:hover {
+            background: var(--green-700);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
         }
-        
+
+        /* ===== TABLE STYLING ===== */
+        .table-responsive {
+            border-radius: 16px;
+            margin-top: 10px;
+        }
+
         .table {
-            background: white;
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 0;
         }
-        
+
         .table thead th {
-            background: linear-gradient(135deg, #f7fafc, #edf2f7);
-            border-bottom: 2px solid #e2e8f0;
-            color: #2d3748;
+            background: var(--gray-50);
+            color: var(--gray-500);
             font-weight: 600;
-            padding: 15px;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 16px 24px;
+            border: none;
         }
-        
+
         .table tbody td {
-            padding: 15px;
-            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 24px;
             vertical-align: middle;
+            color: var(--gray-700);
+            border-color: var(--gray-100);
         }
-        
+
+        /* ===== ALERTS ===== */
+        .alert {
+            border-radius: 16px;
+            border: none;
+            padding: 16px 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 24px;
+        }
+
+        /* ===== FOOTER ===== */
         .footer {
-            background: rgba(255, 255, 255, 0.98);
-            padding: 40px 0;
-            margin-top: 50px;
-            box-shadow: 0 -2px 20px rgba(0, 0, 0, 0.1);
+            background: white;
+            padding: 32px 0;
+            margin-top: auto;
+            border-top: 1px solid var(--gray-100);
         }
-        
-        .footer h5 {
-            color: #2d3748;
-            font-weight: 600;
-            margin-bottom: 20px;
-        }
-        
-        .footer p {
-            color: #718096;
-            line-height: 1.6;
-        }
-        
-        .footer a {
-            color: #718096;
-            transition: all 0.3s ease;
-        }
-        
-        .footer a:hover {
-            color: #667eea;
-            transform: translateX(5px);
-        }
-        
-        .social-links a {
-            display: inline-block;
-            transition: all 0.3s ease;
-        }
-        
-        .social-links a:hover {
-            transform: translateY(-3px);
-        }
-        
+
+        /* ===== ANIMATIONS ===== */
         .fade-in {
-            animation: fadeIn 0.5s ease-out;
+            animation: fadeIn 0.6s ease-out;
         }
-        
+
         @keyframes fadeIn {
             from {
                 opacity: 0;
                 transform: translateY(20px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
             }
         }
-        
-        @media (max-width: 768px) {
-            .navbar-brand {
-                font-size: 1.5rem;
-            }
-            
-            .card-header h4 {
-                font-size: 1.2rem;
-            }
-            
-            .btn {
-                width: 100%;
-                margin-bottom: 10px;
-            }
-            
-            .d-flex {
-                flex-direction: column;
-            }
-            
-            .d-flex .btn {
-                margin-bottom: 10px;
-            }
-            
-            .dropdown-menu {
-                min-width: 200px;
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .container-fluid {
+                padding: 20px;
             }
         }
-        
-        @media (max-width: 576px) {
-            .container {
-                padding-left: 15px;
-                padding-right: 15px;
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
             }
-            
-            h1 {
-                font-size: 2rem;
+
+            .sidebar.show {
+                transform: translateX(0);
             }
-            
-            h2 {
-                font-size: 1.5rem;
+
+            .main-wrapper {
+                margin-left: 0;
             }
-            
-            h3 {
-                font-size: 1.2rem;
+
+            .mobile-header {
+                display: flex;
             }
-        }
-        
-        .btn-group {
-            gap: 5px;
-        }
-        
-        .badge {
-            padding: 5px 10px;
-            font-weight: 500;
-            border-radius: 10px;
-        }
-        
-        .pagination {
-            margin-top: 20px;
-        }
-        
-        .page-link {
-            border: none;
-            padding: 10px 15px;
-            margin: 0 5px;
-            border-radius: 10px;
-            color: #667eea;
-            transition: all 0.3s;
-        }
-        
-        .page-link:hover {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-        }
-        
-        .page-item.active .page-link {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            border: none;
-            color: white;
-        }
-        
-        #scrollTop {
-            transition: all 0.3s ease;
-        }
-        
-        #scrollTop:hover {
-            transform: scale(1.1);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: rgba(0, 0, 0, 0.5);
+                backdrop-filter: blur(4px);
+                z-index: 1040;
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
         }
     </style>
-    
+
     {% block extra_css %}{% endblock %}
 </head>
+
 <body>
-    <nav class="navbar navbar-expand-lg">
-        <div class="container">
-            <a class="navbar-brand" href="{% url 'home' %}">
-                <i class="fas fa-book-open me-2"></i>Китобхона
-            </a>
-            
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    {% if user.is_authenticated %}
-                        {% if user.role == 'admin' %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'admin_page' %}">
-                                <i class="fas fa-cog"></i> Панели админ
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'admin_users' %}">
-                                <i class="fas fa-users"></i> Корбарон
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'admin_books' %}">
-                                <i class="fas fa-book"></i> Китобҳо
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'admin_courses' %}">
-                                <i class="fas fa-graduation-cap"></i> Курсҳо
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'admin_categories' %}">
-                                <i class="fas fa-tags"></i> Категорияҳо
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'admin_give_access' %}">
-                                <i class="fas fa-key"></i> Додани дастрасӣ
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'admin_access_list' %}">
-                                <i class="fas fa-list"></i> Дастрасӣ
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'admin_block_students' %}">
-                                <i class="fas fa-ban"></i> Блок
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'admin_students_list' %}">
-                                <i class="fas fa-list-ul"></i> Донишҷӯён
-                            </a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                <i class="fas fa-chart-line"></i> Статистика
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="{% url 'admin_statistics' %}">
-                                    <i class="fas fa-chart-simple me-2"></i>Статистика
-                                </a></li>
-                                <li><a class="dropdown-item" href="{% url 'admin_access_history' %}">
-                                    <i class="fas fa-key me-2"></i>Таърихи дастрасӣ
-                                </a></li>
-                                <li><a class="dropdown-item" href="{% url 'admin_visit_history' %}">
-                                    <i class="fas fa-door-open me-2"></i>Таърихи рафтуомад
-                                </a></li>
-                            </ul>
-                        </li>
-                        {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'student_books' %}">
-                                <i class="fas fa-book"></i> Китобҳо
-                            </a>
-                        </li>
-                        {% endif %}
-                        
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                <i class="fas fa-user-circle"></i> {{ user.username }}
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li>
-                                    <span class="dropdown-item-text">
-                                        <span class="badge bg-primary">
-                                            {% if user.role == 'admin' %}Админ
-                                            {% elif user.role == 'teacher' %}Омӯзгор
-                                            {% else %}Донишҷӯ{% endif %}
-                                        </span>
-                                        {% if user.status == 'blocked' %}
-                                            <span class="badge bg-danger ms-1">Блокшуда</span>
-                                        {% endif %}
-                                    </span>
-                                </li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li>
-                                    <a class="dropdown-item" href="{% url 'profile' %}">
-                                        <i class="fas fa-user"></i> Профили ман
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item text-danger" href="{% url 'logout' %}">
-                                        <i class="fas fa-sign-out-alt"></i> Баромад
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                    {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'login' %}">
-                                <i class="fas fa-sign-in-alt"></i> Воридшавӣ
-                            </a>
-                        </li>
-                    {% endif %}
-                </ul>
-            </div>
-        </div>
-    </nav>
-
-    {% if messages %}
-    <div class="container mt-3">
-        {% for message in messages %}
-        <div class="alert alert-{{ message.tags }} alert-dismissible fade show fade-in" role="alert">
-            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-        {% endfor %}
+    <div class="bg-watermark">
+        <img src="/media/logo-dtmik.png" alt="">
     </div>
-    {% endif %}
+    <aside class="sidebar" id="sidebar">
+        <a class="sidebar-brand" href="{% url 'home' %}">
+            <img src="/media/logo-dtmik.png" alt="ДДМИТ">
+            <span>Китобхона</span>
+        </a>
 
-    <main class="py-4">
-        {% block content %}{% endblock %}
-    </main>
+        <div class="sidebar-nav">
+            <div class="nav-group-title">Менюи асосӣ</div>
+            <a href="{% url 'home' %}"
+                class="nav-link-sidebar {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                <i class="fas fa-home"></i> Асосӣ
+            </a>
 
-    <footer class="footer">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-4 mb-4 mb-md-0">
-                    <h5><i class="fas fa-book-open me-2 text-primary"></i>Китобхона</h5>
-                    <p class="text-muted">Китобхонаи онлайн барои донишҷӯён ва омӯзгорон</p>
+            {% if user.is_authenticated %}
+            {% if user.role == 'admin' %}
+            <div class="nav-group-title">Админ</div>
+            <a href="{% url 'admin_page' %}"
+                class="nav-link-sidebar {% if request.resolver_match.url_name == 'admin_page' %}active{% endif %}">
+                <i class="fas fa-chart-pie"></i> Панел
+            </a>
+            <a href="{% url 'admin_users' %}"
+                class="nav-link-sidebar {% if request.resolver_match.url_name == 'admin_users' %}active{% endif %}">
+                <i class="fas fa-users"></i> Корбарон
+            </a>
+            <a href="{% url 'admin_books' %}"
+                class="nav-link-sidebar {% if request.resolver_match.url_name == 'admin_books' %}active{% endif %}">
+                <i class="fas fa-book"></i> Китобҳо
+            </a>
+            <!-- Ба ҷои admin_courses -->
+            <a href="{% url 'admin_faculties' %}" class="nav-link-sidebar">
+                <i class="fas fa-university"></i> Факултетҳо
+            </a>
+            <a href="{% url 'admin_specializations' %}" class="nav-link-sidebar">
+                <i class="fas fa-graduation-cap"></i> Ихтисосҳо
+            </a>
+            <a href="{% url 'admin_categories' %}"
+                class="nav-link-sidebar {% if request.resolver_match.url_name == 'admin_categories' %}active{% endif %}">
+                <i class="fas fa-tags"></i> Категорияҳо
+            </a>
+
+            <div class="nav-group-title">Дастрасӣ</div>
+            <a href="{% url 'admin_give_access' %}"
+                class="nav-link-sidebar {% if request.resolver_match.url_name == 'admin_give_access' %}active{% endif %}">
+                <i class="fas fa-key"></i> Додани дастрасӣ
+            </a>
+            <a href="{% url 'admin_access_list' %}"
+                class="nav-link-sidebar {% if request.resolver_match.url_name == 'admin_access_list' %}active{% endif %}">
+                <i class="fas fa-list-check"></i> Рӯйхати дастрасӣ
+            </a>
+            <a href="{% url 'admin_block_students' %}"
+                class="nav-link-sidebar {% if request.resolver_match.url_name == 'admin_block_students' %}active{% endif %}">
+                <i class="fas fa-user-slash"></i> Блоккунӣ
+            </a>
+            <a href="{% url 'admin_students_list' %}"
+                class="nav-link-sidebar {% if request.resolver_match.url_name == 'admin_students_list' %}active{% endif %}">
+                <i class="fas fa-user-graduate"></i> Донишҷӯён
+            </a>
+
+            <div class="nav-group-title">Статистика</div>
+            <a href="{% url 'admin_statistics' %}"
+                class="nav-link-sidebar {% if request.resolver_match.url_name == 'admin_statistics' %}active{% endif %}">
+                <i class="fas fa-chart-line"></i> Статистика
+            </a>
+            <a href="{% url 'admin_access_history' %}"
+                class="nav-link-sidebar {% if request.resolver_match.url_name == 'admin_access_history' %}active{% endif %}">
+                <i class="fas fa-history"></i> Таърихи дастрасӣ
+            </a>
+            <a href="{% url 'admin_visit_history' %}"
+                class="nav-link-sidebar {% if request.resolver_match.url_name == 'admin_visit_history' %}active{% endif %}">
+                <i class="fas fa-door-open"></i> Рафтуомад
+            </a>
+            <!-- ҲАМАИ КИТОБҲО барои админ -->
+            <div class="nav-group-title">Китобҳо</div>
+            <a href="{% url 'all_books' %}"
+                class="nav-link-sidebar {% if request.resolver_match.url_name == 'all_books' %}active{% endif %}">
+                <i class="fas fa-book"></i> Ҳамаи китобҳо
+            </a>
+            {% else %}
+            <div class="nav-group-title">Хизматрасонӣ</div>
+            <!-- КИТОБҲОИ МАН барои донишҷӯ / омӯзгор -->
+            <a href="{% url 'student_books' %}"
+                class="nav-link-sidebar {% if request.resolver_match.url_name == 'student_books' %}active{% endif %}">
+                <i class="fas fa-book-open"></i> Китобҳои ман
+            </a>
+            <!-- Инчунин ҳамаи китобҳо барои донишҷӯ (агар лозим бошад, аммо тибқи талабот "Китобҳои ман" пешбинӣ шудааст) -->
+            {% endif %}
+            {% endif %}
+        </div>
+
+        <div class="sidebar-footer">
+            {% if user.is_authenticated %}
+            <div class="user-profile-mini">
+                <div class="user-avatar">
+                    {{ user.username|slice:":1"|upper }}
                 </div>
-                
-                <div class="col-md-4 mb-4 mb-md-0">
-                    <h5>Пайвандҳо</h5>
-                    <ul class="list-unstyled">
-                        <li class="mb-2">
-                            <a href="#" class="text-decoration-none text-muted">
-                                <i class="fas fa-chevron-right me-2"></i>Дар бораи мо
-                            </a>
-                        </li>
-                        <li class="mb-2">
-                            <a href="#" class="text-decoration-none text-muted">
-                                <i class="fas fa-chevron-right me-2"></i>Тамос
-                            </a>
-                        </li>
-                        <li class="mb-2">
-                            <a href="#" class="text-decoration-none text-muted">
-                                <i class="fas fa-chevron-right me-2"></i>Қоидаҳо
-                            </a>
-                        </li>
-                    </ul>
+                <div class="user-info">
+                    <span class="user-name">{{ user.username }}</span>
+                    <span class="user-role">
+                        {% if user.role == 'admin' %}Админ
+                        {% elif user.role == 'teacher' %}Омӯзгор
+                        {% else %}Донишҷӯ{% endif %}
+                    </span>
                 </div>
-                
-                <div class="col-md-4">
-                    <h5>Шабакаҳои иҷтимоӣ</h5>
-                    <div class="social-links">
-                        <a href="#" class="text-decoration-none me-3">
-                            <i class="fab fa-facebook fa-2x text-primary"></i>
-                        </a>
-                        <a href="#" class="text-decoration-none me-3">
-                            <i class="fab fa-telegram fa-2x text-info"></i>
-                        </a>
-                        <a href="#" class="text-decoration-none">
-                            <i class="fab fa-instagram fa-2x text-danger"></i>
-                        </a>
+            </div>
+            <a href="{% url 'profile' %}" class="nav-link-sidebar">
+                <i class="fas fa-user-cog"></i> Профил
+            </a>
+            <a href="{% url 'logout' %}" class="nav-link-sidebar text-danger">
+                <i class="fas fa-sign-out-alt"></i> Баромад
+            </a>
+            {% else %}
+            <a href="{% url 'login' %}" class="nav-link-sidebar">
+                <i class="fas fa-sign-in-alt"></i> Воридшавӣ
+            </a>
+            {% endif %}
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="main-wrapper">
+        <header class="mobile-header">
+            <a class="sidebar-brand p-0 m-0" href="{% url 'home' %}" style="color: var(--green-700) !important;">
+                <img src="/media/logo-dtmik.png" alt="ДДМИТ" style="height: 32px;">
+                <span style="font-size: 1.2rem;">Китобхона</span>
+            </a>
+            <button class="sidebar-toggler" id="sidebarToggler">
+                <i class="fas fa-bars"></i>
+            </button>
+        </header>
+
+        {% if messages %}
+        <div class="container container-fluid mt-3">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show fade-in" role="alert">
+                <i
+                    class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <main class="py-4">
+            <div class="container-fluid">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+
+        <footer class="footer">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-4 mb-4 mb-md-0">
+                        <h5><img src="/media/logo-dtmik.png" alt="ДДМИТ"
+                                style="height: 28px; width: auto; margin-right: 8px;">Китобхона</h5>
+                        <p class="text-muted">Китобхонаи онлайн барои донишҷӯён ва омӯзгорон</p>
+                    </div>
+
+                    <div class="col-md-4 mb-4 mb-md-0">
+                        <h5>Пайвандҳо</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2"><a href="#" class="text-decoration-none text-muted"><i
+                                        class="fas fa-chevron-right me-2 text-success"></i>Дар бораи мо</a></li>
+                            <li class="mb-2"><a href="#" class="text-decoration-none text-muted"><i
+                                        class="fas fa-chevron-right me-2 text-success"></i>Тамос</a></li>
+                            <li class="mb-2"><a href="#" class="text-decoration-none text-muted"><i
+                                        class="fas fa-chevron-right me-2 text-success"></i>Қоидаҳо</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="col-md-4">
+                        <h5>Шабакаҳои иҷтимоӣ</h5>
+                        <div class="social-links">
+                            <a href="#" class="text-decoration-none me-3"><i
+                                    class="fab fa-facebook fa-2x text-success"></i></a>
+                            <a href="#" class="text-decoration-none me-3"><i
+                                    class="fab fa-telegram fa-2x text-success"></i></a>
+                            <a href="#" class="text-decoration-none"><i
+                                    class="fab fa-instagram fa-2x text-success"></i></a>
+                        </div>
                     </div>
                 </div>
+                <hr class="my-4">
+                <div class="text-center text-muted">
+                    <small>&copy; 2024 Китобхона. Ҳама ҳуқуқҳо ҳифз шудаанд.</small>
+                </div>
             </div>
-            
-            <hr class="my-4">
-            
-            <div class="text-center text-muted">
-                <small>&copy; 2024 Китобхона. Ҳама ҳуқуқҳо ҳифз шудаанд.</small>
-            </div>
-        </div>
-    </footer>
+        </footer>
+    </div><!-- end main-wrapper -->
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
+
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
+            // Sidebar Toggler
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggler = document.getElementById('sidebarToggler');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+            if (sidebarToggler) {
+                sidebarToggler.addEventListener('click', function () {
+                    sidebar.classList.toggle('show');
+                    sidebarOverlay.classList.toggle('show');
+                });
+            }
+
+            if (sidebarOverlay) {
+                sidebarOverlay.addEventListener('click', function () {
+                    sidebar.classList.remove('show');
+                    sidebarOverlay.classList.remove('show');
+                });
+            }
+
+            // Highlighting active link
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('.nav-link-sidebar').forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Tooltips
             var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-            tooltipTriggerList.map(function(tooltipTriggerEl) {
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
                 return new bootstrap.Tooltip(tooltipTriggerEl);
             });
-            
-            setTimeout(function() {
-                var alerts = document.querySelectorAll('.alert');
-                alerts.forEach(function(alert) {
-                    var closeButton = alert.querySelector('.btn-close');
-                    if (closeButton) {
-                        closeButton.click();
-                    }
-                });
+
+            // Auto-dismiss alerts
+            setTimeout(function () {
+                document.querySelectorAll('.alert .btn-close').forEach(function (btn) { btn.click(); });
             }, 5000);
-            
+
+            // Scroll-to-top button
             var scrollTopBtn = document.getElementById('scrollTop');
             if (scrollTopBtn) {
-                window.onscroll = function() {
-                    if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
-                        scrollTopBtn.style.display = 'flex';
-                    } else {
-                        scrollTopBtn.style.display = 'none';
-                    }
+                window.onscroll = function () {
+                    scrollTopBtn.style.display =
+                        (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20)
+                            ? 'flex' : 'none';
                 };
             }
-        });
-        
-        function scrollToTop() {
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
+
+            // Scroll-reveal cards
+            var obs = new IntersectionObserver(function (entries) {
+                entries.forEach(function (e) {
+                    if (e.isIntersecting) {
+                        e.target.style.opacity = '1';
+                        e.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.08 });
+
+            document.querySelectorAll('.card').forEach(function (el) {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(16px)';
+                el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                obs.observe(el);
             });
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     </script>
-    
-    <button id="scrollTop" onclick="scrollToTop()" 
-            style="display: none; position: fixed; bottom: 20px; right: 20px; z-index: 99; 
-                   border: none; outline: none; background: linear-gradient(135deg, #667eea, #764ba2); 
-                   color: white; cursor: pointer; padding: 15px; border-radius: 50%; width: 50px; height: 50px;
-                   box-shadow: 0 5px 15px rgba(0,0,0,0.3); transition: all 0.3s ease;
-                   align-items: center; justify-content: center;">
+
+    <button id="scrollTop" onclick="scrollToTop()" style="display:none; position:fixed; bottom:20px; right:20px; z-index:2000; 
+                   border:none; outline:none; background:var(--green-600); 
+                   color:#fff; cursor:pointer; padding:15px; border-radius:50%; width:50px; height:50px;
+                   box-shadow:0 4px 16px rgba(22,163,74,0.3); transition:all 0.3s;
+                   align-items:center; justify-content:center;">
         <i class="fas fa-arrow-up"></i>
     </button>
-    
+
     {% block extra_js %}{% endblock %}
 </body>
+
 </html>

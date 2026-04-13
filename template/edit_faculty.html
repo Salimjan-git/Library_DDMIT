@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Тағйири факултет{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Тағйири факултет</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Номи факултет <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" value="{{ faculty.name }}" required>
+                            <small class="text-muted">Номи пурраи факултет</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Тавсиф</label>
+                            <textarea name="description" class="form-control" rows="4">{{ faculty.description|default:"" }}</textarea>
+                            <small class="text-muted">Тавсифи мухтасари факултет</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Акси факултет</label>
+                            {% if faculty.image %}
+                            <div class="mb-3 p-3 bg-light rounded text-center">
+                                <img src="{{ faculty.image.url }}" alt="{{ faculty.name }}" style="max-height: 150px; max-width: 100%; border-radius: 10px;">
+                                <div class="mt-2">
+                                    <small class="text-muted">Акси ҷорӣ</small>
+                                </div>
+                                <div class="form-check mt-2">
+                                    <input type="checkbox" name="remove_image" id="remove_image" class="form-check-input">
+                                    <label for="remove_image" class="form-check-label text-danger">
+                                        <i class="fas fa-trash me-1"></i>Нест кардани акс
+                                    </label>
+                                </div>
+                            </div>
+                            {% endif %}
+                            <input type="file" name="image" class="form-control" accept="image/*">
+                            <small class="text-muted">Формат: PNG, JPG, JPEG. Андозаи тавсияшаванда: 300x300px</small>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'admin_faculties' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Бекор
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Сабти тағйирот
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Маълумоти иловагӣ дар бораи факултет -->
+            <div class="card mt-3">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2 text-primary"></i>Маълумоти иловагӣ</h6>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <th style="width: 40%;">ID:</th>
+                            <td>{{ faculty.id }}</td>
+                        </tr>
+                        <tr>
+                            <th>Санаи илова:</th>
+                            <td>{{ faculty.created_at|date:"d.m.Y H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Шумораи ихтисосҳо:</th>
+                            <td>{{ faculty.specializations.count }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control:focus, .form-select:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+    
+    .card-header.bg-primary {
+        background: linear-gradient(135deg, #0d6efd, #0a58ca) !important;
+    }
+    
+    .bg-light {
+        background-color: #f8f9fa !important;
+    }
+    
+    .table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}

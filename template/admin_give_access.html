@@ -30,26 +30,39 @@
                     <form method="post" id="accessForm">
                         {% csrf_token %}
                         
+                        <!-- Ҷустуҷӯи донишҷӯ -->
+                        <div class="mb-3">
+                            <label class="form-label">Ҷустуҷӯи донишҷӯ</label>
+                            <input type="text" id="searchStudent" class="form-control" placeholder="Номи корбарӣ, ном, насаб..." autocomplete="off">
+                        </div>
+                        
                         <div class="mb-3">
                             <label class="form-label">Донишҷӯ <span class="text-danger">*</span></label>
-                            <select name="user_id" class="form-select" required>
+                            <select name="user_id" id="userSelect" class="form-select" required>
                                 <option value="">-- Интихоб кунед --</option>
                                 {% for user in users %}
-                                <option value="{{ user.id }}">
+                                <option value="{{ user.id }}" data-name="{{ user.username|lower }} {{ user.get_full_name|lower }}">
                                     {{ user.username }} 
                                     {% if user.get_full_name %}({{ user.get_full_name }}){% endif %}
-                                    {% if user.course %} - {{ user.course.name }}{% endif %}
+                                    {% if user.course_year %} - Курси {{ user.course_year }}{% endif %}
+                                    {% if user.specialization %} - {{ user.specialization.name }}{% endif %}
                                 </option>
                                 {% endfor %}
                             </select>
                         </div>
                         
+                        <!-- Ҷустуҷӯи китоб -->
+                        <div class="mb-3">
+                            <label class="form-label">Ҷустуҷӯи китоб</label>
+                            <input type="text" id="searchBook" class="form-control" placeholder="Номи китоб, муаллиф..." autocomplete="off">
+                        </div>
+                        
                         <div class="mb-3">
                             <label class="form-label">Китоб <span class="text-danger">*</span></label>
-                            <select name="book_id" class="form-select" required>
+                            <select name="book_id" id="bookSelect" class="form-select" required>
                                 <option value="">-- Интихоб кунед --</option>
                                 {% for book in books %}
-                                <option value="{{ book.id }}">
+                                <option value="{{ book.id }}" data-title="{{ book.title|lower }} {{ book.author|lower }}">
                                     {{ book.title }} - {{ book.author }} ({{ book.category.name }})
                                 </option>
                                 {% endfor %}
@@ -122,7 +135,7 @@
                             <li>Донишҷӯ ба админ муроҷиат мекунад</li>
                             <li>Админ навъи хонишро интихоб мекунад:</li>
                             <ul>
-                                <li><strong>Дар хона</strong> - рӯз (2, 3, 5, 7, 14, 30 рӯз)</li>
+                                <li><strong>Дар хона</strong> - рӯз (1, 2, 3, 5, 7, 14, 30 рӯз)</li>
                                 <li><strong>Дар толор</strong> - соат (1, 2, 3, 4, 6, 8, 12 соат)</li>
                             </ul>
                             <li>Пас аз додани дастрасӣ, донишҷӯ метавонад китобро хонад</li>
@@ -151,8 +164,93 @@
 </div>
 
 <script>
-    // JavaScript барои нишон додани майдонҳои давомнокӣ вобаста ба навъи хониш
     document.addEventListener('DOMContentLoaded', function() {
+        // Ҷустуҷӯи донишҷӯ
+        const searchStudent = document.getElementById('searchStudent');
+        const userSelect = document.getElementById('userSelect');
+        
+        if (searchStudent) {
+            searchStudent.addEventListener('keyup', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                const options = userSelect.getElementsByTagName('option');
+                let hasVisible = false;
+                
+                for (let i = 0; i < options.length; i++) {
+                    const option = options[i];
+                    if (option.value === '') {
+                        option.style.display = '';
+                        continue;
+                    }
+                    const optionText = option.textContent.toLowerCase();
+                    const optionData = option.getAttribute('data-name') || '';
+                    
+                    if (searchTerm === '' || optionText.includes(searchTerm) || optionData.includes(searchTerm)) {
+                        option.style.display = '';
+                        hasVisible = true;
+                    } else {
+                        option.style.display = 'none';
+                    }
+                }
+                
+                // Агар ягон вариант набошад, паём нишон диҳед
+                if (!hasVisible && searchTerm !== '') {
+                    if (!document.getElementById('noUserMsg')) {
+                        const msg = document.createElement('option');
+                        msg.id = 'noUserMsg';
+                        msg.textContent = '-- Ҳеҷ донишҷӯе ёфт нашуд --';
+                        msg.disabled = true;
+                        userSelect.appendChild(msg);
+                    }
+                } else {
+                    const noUserMsg = document.getElementById('noUserMsg');
+                    if (noUserMsg) noUserMsg.remove();
+                }
+            });
+        }
+        
+        // Ҷустуҷӯи китоб
+        const searchBook = document.getElementById('searchBook');
+        const bookSelect = document.getElementById('bookSelect');
+        
+        if (searchBook) {
+            searchBook.addEventListener('keyup', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                const options = bookSelect.getElementsByTagName('option');
+                let hasVisible = false;
+                
+                for (let i = 0; i < options.length; i++) {
+                    const option = options[i];
+                    if (option.value === '') {
+                        option.style.display = '';
+                        continue;
+                    }
+                    const optionText = option.textContent.toLowerCase();
+                    const optionData = option.getAttribute('data-title') || '';
+                    
+                    if (searchTerm === '' || optionText.includes(searchTerm) || optionData.includes(searchTerm)) {
+                        option.style.display = '';
+                        hasVisible = true;
+                    } else {
+                        option.style.display = 'none';
+                    }
+                }
+                
+                if (!hasVisible && searchTerm !== '') {
+                    if (!document.getElementById('noBookMsg')) {
+                        const msg = document.createElement('option');
+                        msg.id = 'noBookMsg';
+                        msg.textContent = '-- Ҳеҷ китобе ёфт нашуд --';
+                        msg.disabled = true;
+                        bookSelect.appendChild(msg);
+                    }
+                } else {
+                    const noBookMsg = document.getElementById('noBookMsg');
+                    if (noBookMsg) noBookMsg.remove();
+                }
+            });
+        }
+        
+        // Навъи хониш
         const accessTypeSelect = document.getElementById('accessTypeSelect');
         const homeDiv = document.getElementById('homeDuration');
         const zalDiv = document.getElementById('zalDuration');
@@ -167,8 +265,10 @@
             }
         }
         
-        accessTypeSelect.addEventListener('change', updateDurationFields);
-        updateDurationFields();
+        if (accessTypeSelect) {
+            accessTypeSelect.addEventListener('change', updateDurationFields);
+            updateDurationFields();
+        }
     });
 </script>
 
@@ -190,8 +290,8 @@
     }
     
     .form-select:focus, .form-control:focus {
-        border-color: #667eea;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        border-color: #16a34a;
+        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
     }
     
     .alert {
@@ -203,14 +303,28 @@
     }
     
     .btn-success {
-        background: linear-gradient(135deg, #48bb78, #38a169);
+        background: linear-gradient(135deg, #22c55e, #16a34a);
         border: none;
         transition: all 0.3s;
     }
     
     .btn-success:hover {
         transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(72, 187, 120, 0.3);
+        box-shadow: 0 5px 15px rgba(34, 197, 94, 0.3);
+    }
+    
+    /* Барои ҷустуҷӯ */
+    #searchStudent, #searchBook {
+        margin-bottom: 10px;
+    }
+    
+    select option {
+        padding: 8px 12px;
+    }
+    
+    select option:checked {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        color: white;
     }
 </style>
 {% endblock %}

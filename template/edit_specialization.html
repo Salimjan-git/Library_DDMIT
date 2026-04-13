@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Тағйири ихтисос{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Тағйири ихтисос</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Номи ихтисос <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" value="{{ specialization.name }}" required>
+                            <small class="text-muted">Номи пурраи ихтисос</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Факултет <span class="text-danger">*</span></label>
+                            <select name="faculty_id" class="form-select" required>
+                                <option value="">Интихоб кунед</option>
+                                {% for faculty in faculties %}
+                                <option value="{{ faculty.id }}" {% if specialization.faculty.id == faculty.id %}selected{% endif %}>
+                                    {{ faculty.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Факултети ба ихтисос тааллуқдор</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Рамзи ихтисос</label>
+                            <input type="text" name="code" class="form-control" value="{{ specialization.code|default:"" }}" placeholder="Масалан: 230101">
+                            <small class="text-muted">Рамзи расмии ихтисос</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Тавсиф</label>
+                            <textarea name="description" class="form-control" rows="4">{{ specialization.description|default:"" }}</textarea>
+                            <small class="text-muted">Тавсифи мухтасари ихтисос</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Акси ихтисос</label>
+                            {% if specialization.image %}
+                            <div class="mb-3 p-3 bg-light rounded text-center">
+                                <img src="{{ specialization.image.url }}" alt="{{ specialization.name }}" style="max-height: 150px; max-width: 100%; border-radius: 10px;">
+                                <div class="mt-2">
+                                    <small class="text-muted">Акси ҷорӣ</small>
+                                </div>
+                                <div class="form-check mt-2">
+                                    <input type="checkbox" name="remove_image" id="remove_image" class="form-check-input">
+                                    <label for="remove_image" class="form-check-label text-danger">
+                                        <i class="fas fa-trash me-1"></i>Нест кардани акс
+                                    </label>
+                                </div>
+                            </div>
+                            {% endif %}
+                            <input type="file" name="image" class="form-control" accept="image/*">
+                            <small class="text-muted">Формат: PNG, JPG, JPEG. Андозаи тавсияшаванда: 300x300px</small>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'admin_specializations' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Бекор
+                            </a>
+                            <button type="submit" class="btn btn-info">
+                                <i class="fas fa-save me-2"></i>Сабти тағйирот
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Маълумоти иловагӣ дар бораи ихтисос -->
+            <div class="card mt-3">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2 text-info"></i>Маълумоти иловагӣ</h6>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <th style="width: 40%;">ID:</th>
+                            <td>{{ specialization.id }}</td>
+                        </tr>
+                        <tr>
+                            <th>Факултет:</th>
+                            <td>{{ specialization.faculty.name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Санаи илова:</th>
+                            <td>{{ specialization.created_at|date:"d.m.Y H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Шумораи китобҳо:</th>
+                            <td>{{ specialization.book_set.count }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control:focus, .form-select:focus {
+        border-color: #0dcaf0;
+        box-shadow: 0 0 0 0.2rem rgba(13, 202, 240, 0.25);
+    }
+    
+    .card-header.bg-info {
+        background: linear-gradient(135deg, #0dcaf0, #0aa2c0) !important;
+    }
+    
+    .bg-light {
+        background-color: #f8f9fa !important;
+    }
+    
+    .table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}

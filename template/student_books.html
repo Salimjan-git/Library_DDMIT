@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Китобҳо{% endblock %}
+{% block title %}Китобҳои ман{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -12,9 +12,9 @@
                     <div class="d-flex align-items-center">
                         <div class="avatar-circle me-3">
                             {% if user.avatar %}
-                                <img src="{{ user.avatar.url }}" alt="{{ user.username }}" class="avatar-img">
+                            <img src="{{ user.avatar.url }}" alt="{{ user.username }}" class="avatar-img">
                             {% else %}
-                                <span class="avatar-initials">{{ user.username|first|upper }}</span>
+                            <span class="avatar-initials">{{ user.username|first|upper }}</span>
                             {% endif %}
                         </div>
                         <div>
@@ -36,32 +36,32 @@
         </div>
     </div>
 
-    <!-- Ҷустуҷӯ -->
+    <!-- Ҷустуҷӯ (танҳо дар байни китобҳои дастрас) -->
     <div class="row mb-4">
         <div class="col-12">
             <div class="card">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="fas fa-search me-2 text-primary"></i>Ҷустуҷӯи китобҳо</h5>
-                    {% if user.role != 'admin' and user.status != 'blocked' %}
-                    <span class="badge bg-info">Дастрасӣ: 
-                        {% if user.book_accesses.filter.status.active.count > 0 %}
-                            {{ user.book_accesses.filter.status.active.count }} китоб
-                        {% else %}
-                            нест
-                        {% endif %}
-                    </span>
-                    {% endif %}
+                    <h5 class="mb-0"><i class="fas fa-search me-2 text-primary"></i>Ҷустуҷӯи китобҳои дастрас</h5>
+                    <div>
+                        <a href="{% url 'my_access' %}" class="btn btn-outline-success btn-sm me-2">
+                            <i class="fas fa-key me-1"></i>Дастрасиҳои ман
+                        </a>
+                        <span class="badge bg-info">Китобҳои дастрас: {{ books|length }}</span>
+                    </div>
                 </div>
                 <div class="card-body">
                     <form method="get" class="row g-3">
                         <div class="col-md-6">
-                            <input type="text" name="search" class="form-control" placeholder="Номи китоб ё муаллиф..." value="{{ search }}">
+                            <input type="text" name="search" class="form-control" placeholder="Номи китоб ё муаллиф..."
+                                value="{{ search }}">
                         </div>
                         <div class="col-md-4">
                             <select name="category" class="form-select">
                                 <option value="">Ҳамаи категорияҳо</option>
                                 {% for cat in categories %}
-                                <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                                <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>
+                                    {{ cat.name }}
+                                </option>
                                 {% endfor %}
                             </select>
                         </div>
@@ -76,15 +76,15 @@
         </div>
     </div>
 
-    <!-- Китобҳо -->
+    <!-- ТАНҲО КИТОБҲОЕ, КИ АДМИН ДАСТРАСӢ ДОДААСТ -->
     <div class="row">
         <div class="col-12">
             <h4 class="text-white mb-3">
-                <i class="fas fa-book me-2"></i>Китобҳо:
+                <i class="fas fa-book me-2"></i>Китобҳои дастраси шумо:
                 <span class="badge bg-light text-dark ms-2">{{ books|length }} китоб</span>
             </h4>
         </div>
-        
+
         {% if user.status == 'blocked' %}
         <div class="col-12">
             <div class="alert alert-danger text-center py-5">
@@ -97,26 +97,24 @@
             </div>
         </div>
         {% else %}
-        
+
         {% for book in books %}
         <div class="col-md-4 mb-4">
             <div class="card h-100 book-card">
                 <div class="book-image-container">
                     {% if book.image %}
-                        <img src="{{ book.image.url }}" alt="{{ book.title }}" class="book-cover">
+                    <img src="{{ book.image.url }}" alt="{{ book.title }}" class="book-cover">
                     {% else %}
-                        <div class="default-image">
-                            <i class="fas fa-book fa-4x"></i>
-                        </div>
+                    <div class="default-image">
+                        <i class="fas fa-book fa-4x"></i>
+                    </div>
                     {% endif %}
-                    
-                    {% if book.has_access %}
-                        <span class="status-badge approved">
-                            <i class="fas fa-check-circle"></i> Дастрас
-                        </span>
-                    {% endif %}
+
+                    <span class="status-badge approved">
+                        <i class="fas fa-check-circle"></i> Дастрас
+                    </span>
                 </div>
-                
+
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start mb-2">
                         <h5 class="card-title mb-0">{{ book.title|truncatechars:30 }}</h5>
@@ -130,17 +128,21 @@
                         <span class="badge bg-secondary">ID: {{ book.id }}</span>
                     </div>
                     <p class="card-text small text-muted">{{ book.description|truncatewords:20|default:"Тавсиф мавҷуд нест" }}</p>
-                    
-                    {% if book.has_access %}
-                        <a href="{% url 'read_book_with_access' book.id %}" class="btn btn-success w-100">
-                            <i class="fas fa-book-open me-2"></i>Хондан
+
+                    <div class="d-flex gap-2 mt-2">
+                        <a href="{% url 'book_detail' book.id %}" class="btn btn-outline-info btn-sm flex-grow-1">
+                            <i class="fas fa-info-circle me-1"></i>Муфассал
                         </a>
-                        
-                        {% if book.user_access %}
+                        <a href="{% url 'read_book_with_access' book.id %}" class="btn btn-success btn-sm flex-grow-1">
+                            <i class="fas fa-book-open me-1"></i>Хондан
+                        </a>
+                    </div>
+
+                    {% if book.user_access %}
                     <div class="mt-2 p-2 bg-light rounded">
                         <small class="text-muted d-block">
                             <i class="fas fa-clock me-1"></i>
-                            <strong>Вақти боқимонда:</strong> 
+                            <strong>Вақти боқимонда:</strong>
                             <span class="text-primary">{{ book.user_access.time_remaining }}</span>
                         </small>
                         <small class="text-muted d-block">
@@ -149,11 +151,11 @@
                         </small>
                         <small class="text-muted d-block">
                             <i class="fas fa-{% if book.user_access.access_type == 'zal' %}building{% else %}home{% endif %} me-1"></i>
-                            <strong>Навъи хониш:</strong> 
+                            <strong>Навъи хониш:</strong>
                             {% if book.user_access.access_type == 'zal' %}
-                                <span class="text-info">Дар толор</span>
+                            <span class="text-info">Дар толор</span>
                             {% else %}
-                                <span class="text-success">Дар хона</span>
+                            <span class="text-success">Дар хона</span>
                             {% endif %}
                         </small>
                         <small class="text-muted d-block">
@@ -161,18 +163,6 @@
                             <strong>То:</strong> {{ book.user_access.expires_at|date:"d.m.Y H:i" }}
                         </small>
                     </div>
-                    {% endif %}
-                        
-                    {% else %}
-                        <button class="btn btn-secondary w-100" disabled>
-                            <i class="fas fa-lock me-2"></i>Дастрас нест
-                        </button>
-                        <div class="mt-2 text-center">
-                            <small class="text-muted">
-                                <i class="fas fa-info-circle me-1"></i>
-                                Барои дастрасӣ ба админ муроҷиат кунед
-                            </small>
-                        </div>
                     {% endif %}
                 </div>
                 <div class="card-footer bg-white">
@@ -187,14 +177,17 @@
         </div>
         {% empty %}
         <div class="col-12">
-            <div class="alert alert-info text-center py-5">
+            <div class="alert alert-warning text-center py-5">
                 <i class="fas fa-info-circle fa-3x mb-3"></i>
-                <h5>Ҳеҷ китобе ёфт нашуд</h5>
-                <p class="text-muted mb-0">Дар система ҳеҷ китобе вуҷуд надорад</p>
+                <h5>Шумо ҳеҷ дастрасие надоред!</h5>
+                <p class="text-muted">Ба шумо аз ҷониби администратор дастрасӣ ба китобҳо дода нашудааст.</p>
+                <a href="{% url 'my_access' %}" class="btn btn-primary mt-3">
+                    <i class="fas fa-key me-2"></i>Дастрасиҳои ман
+                </a>
             </div>
         </div>
         {% endfor %}
-        
+
         {% endif %}
     </div>
 
@@ -206,25 +199,30 @@
                 <ul class="pagination justify-content-center">
                     {% if books.has_previous %}
                     <li class="page-item">
-                        <a class="page-link" href="?page={{ books.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">
+                        <a class="page-link"
+                            href="?page={{ books.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">
                             <i class="fas fa-chevron-left"></i>
                         </a>
                     </li>
                     {% endif %}
-                    
+
                     {% for i in books.paginator.page_range %}
                         {% if books.number == i %}
                         <li class="page-item active"><span class="page-link">{{ i }}</span></li>
                         {% elif i > books.number|add:'-3' and i < books.number|add:'3' %}
                         <li class="page-item">
-                            <a class="page-link" href="?page={{ i }}{% if search %}&search={{ search }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">{{ i }}</a>
+                            <a class="page-link"
+                                href="?page={{ i }}{% if search %}&search={{ search }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">
+                                {{ i }}
+                            </a>
                         </li>
                         {% endif %}
                     {% endfor %}
-                    
+
                     {% if books.has_next %}
                     <li class="page-item">
-                        <a class="page-link" href="?page={{ books.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">
+                        <a class="page-link"
+                            href="?page={{ books.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">
                             <i class="fas fa-chevron-right"></i>
                         </a>
                     </li>
@@ -240,49 +238,49 @@
     .avatar-circle {
         width: 60px;
         height: 60px;
-        background: rgba(255,255,255,0.2);
+        background: rgba(255, 255, 255, 0.2);
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
     }
-    
+
     .avatar-img {
         width: 100%;
         height: 100%;
         object-fit: cover;
     }
-    
+
     .avatar-initials {
         font-size: 1.8rem;
         color: white;
         font-weight: bold;
     }
-    
+
     .book-image-container {
         height: 200px;
         position: relative;
         overflow: hidden;
         background: #f8f9fa;
     }
-    
+
     .book-cover {
         width: 100%;
         height: 100%;
         object-fit: cover;
     }
-    
+
     .default-image {
         width: 100%;
         height: 100%;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(135deg, #667eea, #764ba2);
+        background: linear-gradient(135deg, #16a34a, #15803d);
         color: white;
     }
-    
+
     .status-badge {
         position: absolute;
         top: 10px;
@@ -294,45 +292,54 @@
         color: white;
         z-index: 10;
     }
-    
+
     .status-badge.approved {
         background: #28a745;
     }
-    
+
     .book-card {
         transition: all 0.3s;
         border: none;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
     }
-    
+
     .book-card:hover {
         transform: translateY(-5px);
-        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
     }
-    
+
     .page-link {
         border: none;
         padding: 10px 15px;
         margin: 0 5px;
         border-radius: 10px;
-        color: #667eea;
+        color: #16a34a;
     }
-    
+
     .page-link:hover {
-        background: linear-gradient(135deg, #667eea, #764ba2);
+        background: linear-gradient(135deg, #16a34a, #15803d);
         color: white;
     }
-    
+
     .page-item.active .page-link {
-        background: linear-gradient(135deg, #667eea, #764ba2);
+        background: linear-gradient(135deg, #16a34a, #15803d);
     }
-    
+
     .bg-light {
         background-color: #f8f9fa !important;
     }
-    
+
     .badge {
         font-size: 0.8rem;
+    }
+    
+    .btn-sm {
+        font-size: 0.8rem;
+        padding: 6px 10px;
+    }
+    
+    .gap-2 {
+        gap: 8px;
     }
 </style>
 {% endblock %}

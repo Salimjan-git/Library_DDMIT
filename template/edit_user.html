@@ -5,40 +5,92 @@
 {% block content %}
 <div class="container">
     <div class="row justify-content-center">
-        <div class="col-md-8">
+        <div class="col-md-10">
             <div class="card">
-                <div class="card-header bg-warning">
+                <div class="card-header bg-warning text-white d-flex justify-content-between align-items-center">
                     <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Тағйири корбар: {{ edit_user.username }}</h4>
+                    <a href="{% url 'admin_users' %}" class="btn btn-light btn-sm">
+                        <i class="fas fa-arrow-left me-1"></i>Бозгашт
+                    </a>
                 </div>
                 <div class="card-body">
-                    <form method="post" enctype="multipart/form-data">
+                    <form method="post" enctype="multipart/form-data" id="editUserForm">
                         {% csrf_token %}
                         
                         <div class="row">
                             <div class="col-md-4 text-center mb-3">
-                                {% if edit_user.avatar %}
-                                    <img src="{{ edit_user.avatar.url }}" class="img-fluid rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
-                                {% else %}
-                                    <div class="default-avatar mx-auto mb-3">{{ edit_user.username|first|upper }}</div>
-                                {% endif %}
+                                <div class="avatar-container mb-3">
+                                    {% if edit_user.avatar %}
+                                        <img src="{{ edit_user.avatar.url }}" id="avatarPreview" class="profile-avatar" alt="Аватар" style="width: 150px; height: 150px; object-fit: cover; border-radius: 50%;">
+                                    {% else %}
+                                        <div id="avatarPreview" class="default-avatar mx-auto">
+                                            <span>{{ edit_user.username|first|upper }}</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
                                 
-                                <label class="btn btn-primary btn-sm">
+                                <label for="avatarInput" class="btn btn-outline-primary btn-sm">
                                     <i class="fas fa-camera me-2"></i>Ивази акс
-                                    <input type="file" name="avatar" style="display: none;" accept="image/*">
                                 </label>
+                                <input type="file" id="avatarInput" name="avatar" accept="image/*" style="display: none;" onchange="previewAvatar(event)">
+                                <p class="text-muted small mt-2">Формат: PNG, JPG, JPEG</p>
+                                
+                                {% if edit_user.avatar %}
+                                <div class="form-check mt-2">
+                                    <input type="checkbox" name="remove_avatar" class="form-check-input" id="removeAvatar">
+                                    <label class="form-check-label text-danger" for="removeAvatar">
+                                        <i class="fas fa-trash me-1"></i>Нест кардани акс
+                                    </label>
+                                </div>
+                                {% endif %}
                             </div>
                             
                             <div class="col-md-8">
-                                <div class="mb-3">
-                                    <label class="form-label">Номи корбарӣ</label>
-                                    <input type="text" name="username" class="form-control" value="{{ edit_user.username }}" required>
+                                <!-- Маълумоти асосӣ -->
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="mb-3">
+                                            <label class="form-label">Номи корбарӣ <span class="text-danger">*</span></label>
+                                            <input type="text" name="username" class="form-control" value="{{ edit_user.username }}" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Ном</label>
+                                            <input type="text" name="first_name" class="form-control" value="{{ edit_user.first_name }}" placeholder="Ном">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Насаб</label>
+                                            <input type="text" name="last_name" class="form-control" value="{{ edit_user.last_name }}" placeholder="Насаб">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Email</label>
+                                            <input type="email" name="email" class="form-control" value="{{ edit_user.email }}" placeholder="example@mail.com">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Телефон</label>
+                                            <input type="text" name="phone" class="form-control" value="{{ edit_user.phone }}" placeholder="+992 123 456 789">
+                                        </div>
+                                    </div>
                                 </div>
                                 
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="mb-3">
                                             <label class="form-label">Нақш</label>
-                                            <select name="role" class="form-control">
+                                            <select name="role" class="form-control" id="roleSelect">
                                                 <option value="student" {% if edit_user.role == 'student' %}selected{% endif %}>Донишҷӯ</option>
                                                 <option value="teacher" {% if edit_user.role == 'teacher' %}selected{% endif %}>Омӯзгор</option>
                                                 <option value="admin" {% if edit_user.role == 'admin' %}selected{% endif %}>Админ</option>
@@ -70,8 +122,8 @@
                                 </div>
                                 
                                 <div class="mb-3">
-                                    <label class="form-label">Телефон</label>
-                                    <input type="text" name="phone" class="form-control" value="{{ edit_user.phone }}">
+                                    <label class="form-label">Санаи таваллуд</label>
+                                    <input type="text" name="birthday" class="form-control" value="{{ edit_user.birthday }}" placeholder="2000-01-01">
                                 </div>
                                 
                                 <div class="mb-3">
@@ -98,49 +150,51 @@
                             </div>
                         </div>
                         
-                        {% if edit_user.role == 'teacher' %}
-                        <hr>
-                        <h5>Маълумоти касбӣ</h5>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label class="form-label">Ихтисос</label>
-                                    <input type="text" name="specialty" class="form-control" value="{{ edit_user.specialty }}">
+                        <!-- Майдонҳои барои омӯзгор -->
+                        <div id="teacherFields" {% if edit_user.role != 'teacher' %}style="display: none;"{% endif %}>
+                            <hr>
+                            <h5><i class="fas fa-chalkboard-teacher me-2"></i>Маълумоти касбӣ</h5>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">Ихтисос</label>
+                                        <input type="text" name="specialty" class="form-control" value="{{ edit_user.specialty }}">
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label class="form-label">Таҷриба (сол)</label>
-                                    <input type="number" name="experience" class="form-control" value="{{ edit_user.experience }}">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">Таҷриба (сол)</label>
+                                        <input type="number" name="experience" class="form-control" value="{{ edit_user.experience }}">
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label class="form-label">Дараҷа</label>
-                                    <input type="text" name="degree" class="form-control" value="{{ edit_user.degree }}">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">Дараҷа</label>
+                                        <input type="text" name="degree" class="form-control" value="{{ edit_user.degree }}">
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        {% endif %}
                         
-                        {% if edit_user.role == 'student' %}
-                        <hr>
-                        <h5>Маълумоти донишҷӯӣ</h5>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">ID-и донишҷӯ</label>
-                                    <input type="text" name="student_id" class="form-control" value="{{ edit_user.student_id }}">
+                        <!-- Майдонҳои барои донишҷӯ -->
+                        <div id="studentFields" {% if edit_user.role != 'student' %}style="display: none;"{% endif %}>
+                            <hr>
+                            <h5><i class="fas fa-user-graduate me-2"></i>Маълумоти донишҷӯӣ</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">ID-и донишҷӯ</label>
+                                        <input type="text" name="student_id" class="form-control" value="{{ edit_user.student_id }}">
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">Соли дохилшавӣ</label>
-                                    <input type="number" name="enrollment_year" class="form-control" value="{{ edit_user.enrollment_year }}">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Соли дохилшавӣ</label>
+                                        <input type="number" name="enrollment_year" class="form-control" value="{{ edit_user.enrollment_year }}">
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                        {% endif %}
                         
                         <hr>
                         
@@ -163,7 +217,7 @@
     .default-avatar {
         width: 150px;
         height: 150px;
-        background: linear-gradient(135deg, #667eea, #764ba2);
+        background: linear-gradient(135deg, #16a34a, #15803d);
         color: white;
         border-radius: 50%;
         display: flex;
@@ -172,5 +226,115 @@
         font-size: 3rem;
         font-weight: bold;
     }
+    
+    .profile-avatar {
+        transition: transform 0.3s;
+    }
+    
+    .profile-avatar:hover {
+        transform: scale(1.05);
+    }
+    
+    .card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+    }
+    
+    .form-control, .form-select {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 10px 12px;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #16a34a;
+        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+    }
+    
+    .btn-warning {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        border: none;
+        color: white;
+    }
+    
+    .btn-warning:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(245, 158, 11, 0.3);
+    }
 </style>
+
+<script>
+    // Пешнамоиши аватар
+    function previewAvatar(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('avatarPreview');
+                if (preview.tagName === 'IMG') {
+                    preview.src = e.target.result;
+                } else {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.id = 'avatarPreview';
+                    img.className = 'profile-avatar';
+                    img.style.width = '150px';
+                    img.style.height = '150px';
+                    img.style.objectFit = 'cover';
+                    img.style.borderRadius = '50%';
+                    document.querySelector('.avatar-container').innerHTML = '';
+                    document.querySelector('.avatar-container').appendChild(img);
+                }
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+    
+    // Нишон додани майдонҳо вобаста ба нақш
+    document.addEventListener('DOMContentLoaded', function() {
+        const roleSelect = document.getElementById('roleSelect');
+        const teacherFields = document.getElementById('teacherFields');
+        const studentFields = document.getElementById('studentFields');
+        
+        function updateFields() {
+            const role = roleSelect.value;
+            if (role === 'teacher') {
+                teacherFields.style.display = 'block';
+                studentFields.style.display = 'none';
+            } else if (role === 'student') {
+                teacherFields.style.display = 'none';
+                studentFields.style.display = 'block';
+            } else {
+                teacherFields.style.display = 'none';
+                studentFields.style.display = 'none';
+            }
+        }
+        
+        if (roleSelect) {
+            roleSelect.addEventListener('change', updateFields);
+            updateFields();
+        }
+    });
+    
+    // Тасдиқ пеш аз сабт
+    document.getElementById('editUserForm').addEventListener('submit', function(e) {
+        const username = document.querySelector('input[name="username"]').value;
+        const newPassword = document.querySelector('input[name="new_password"]').value;
+        
+        if (!username) {
+            e.preventDefault();
+            alert('❌ Номи корбарӣ ҳатмист!');
+        }
+        
+        if (newPassword && newPassword.length < 4) {
+            e.preventDefault();
+            alert('❌ Парол бояд ҳадди ақал 4 аломат бошад!');
+        }
+    });
+</script>
 {% endblock %}

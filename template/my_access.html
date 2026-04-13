@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}Дастрасиҳои ман{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Сарлавҳа -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h3><i class="fas fa-key me-2"></i>Дастрасиҳои ман</h3>
+                    <p class="mb-0">Рӯйхати китобҳое, ки ба шумо дастрасӣ дода шудааст</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Дастрасиҳои фаъол -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Дастрасиҳои фаъол
+                        <span class="badge bg-success ms-2">{{ active_accesses|length }}</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if active_accesses %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Китоб</th>
+                                    <th>Муаллиф</th>
+                                    <th>Давомнокӣ</th>
+                                    <th>Навъи хониш</th>
+                                    <th>Мӯҳлат то</th>
+                                    <th>Вақти боқимонда</th>
+                                    <th>Амал</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for access in active_accesses %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ access.book.title }}</strong>
+                                    </td>
+                                    <td>{{ access.book.author }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">
+                                            {{ access.get_duration_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if access.access_type == 'zal' %}
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-building me-1"></i>Дар толор
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-home me-1"></i>Дар хона
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ access.expires_at|date:"d.m.Y H:i" }}</td>
+                                    <td>
+                                        <span class="badge {% if access.time_remaining_hours < 24 %}bg-warning{% else %}bg-secondary{% endif %}">
+                                            <i class="fas fa-hourglass-half me-1"></i>
+                                            {{ access.time_remaining }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'read_book_with_access' access.book.id %}" class="btn btn-success btn-sm">
+                                            <i class="fas fa-book-open me-1"></i>Хондан
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info text-center py-4 mb-0">
+                        <i class="fas fa-info-circle fa-3x mb-3"></i>
+                        <h5>Шумо ҳеҷ дастрасие надоред!</h5>
+                        <p class="mb-0">Барои дастрасӣ ба китобҳо, ба администратор муроҷиат кунед.</p>
+                        <a href="{% url 'student_books' %}" class="btn btn-primary mt-3">
+                            <i class="fas fa-book me-2"></i>Ба китобҳо
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Дастрасиҳои тамомшуда -->
+    {% if expired_accesses %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock text-muted me-2"></i>
+                        Дастрасиҳои тамомшуда
+                        <span class="badge bg-secondary ms-2">{{ expired_accesses|length }}</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Китоб</th>
+                                    <th>Муаллиф</th>
+                                    <th>Давомнокӣ</th>
+                                    <th>Тамом шуд</th>
+                                    <th>Амал</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for access in expired_accesses %}
+                                <tr class="text-muted">
+                                    <td><strong>{{ access.book.title }}</strong></td>
+                                    <td>{{ access.book.author }}</td>
+                                    <td>{{ access.get_duration_display }}</td>
+                                    <td>{{ access.expires_at|date:"d.m.Y H:i" }}</td>
+                                    <td>
+                                        <a href="{% url 'book_detail' access.book.id %}" class="btn btn-outline-secondary btn-sm">
+                                            <i class="fas fa-info-circle me-1"></i>Маълумот
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+    
+    .badge {
+        font-size: 0.8rem;
+        padding: 5px 10px;
+    }
+    
+    .btn-sm {
+        padding: 5px 12px;
+    }
+</style>
+{% endblock %}

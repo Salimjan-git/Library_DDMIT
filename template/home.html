@@ -5,18 +5,24 @@
 
 {% block content %}
 <div class="container-fluid hero-section py-5 mb-5">
-    <div class="container">
+    <!-- Video Background -->
+    <video class="hero-video" autoplay muted loop playsinline>
+        <source src="/media/ddmt.mp4" type="video/mp4">
+    </video>
+    <div class="hero-overlay"></div>
+
+    <div class="container position-relative" style="z-index: 2;">
         <div class="row align-items-center">
             <div class="col-lg-6 fade-in">
                 <h1 class="display-3 fw-bold text-white mb-4">
-                    Китобхонаи <span class="text-warning">онлайн</span>
+                    Китобхонаи <span style="color:#fbbf24;">онлайн</span>
                 </h1>
                 <p class="lead text-white-50 mb-4">
-                    Ба китобхонаи онлайн хуш омадед! Дар ин ҷо шумо метавонед 
+                    Ба китобхонаи онлайн хуш омадед! Дар ин ҷо шумо метавонед
                     ҳазорҳо китобҳои электрониро пайдо кунед, хонед ва боргирӣ кунед.
                 </p>
                 <div class="d-flex gap-3">
-                    <a href="{% url 'student_books' %}" class="btn btn-warning btn-lg">
+                    <a href="{% url 'all_books' %}" class="btn btn-warning btn-lg">
                         <i class="fas fa-book-open me-2"></i>Ҳамаи китобҳо
                     </a>
                     {% if not user.is_authenticated %}
@@ -27,19 +33,17 @@
                 </div>
             </div>
             <div class="col-lg-6 text-center fade-in">
-                <img src="https://cdn-icons-png.flaticon.com/512/2232/2232688.png" 
-                     alt="Library" 
-                     class="img-fluid" 
-                     style="max-height: 400px;">
+                <img src="/media/logo-dtmik.png" alt="ДДМИТ" class="img-fluid hero-logo-img" style="max-height: 320px;">
             </div>
         </div>
     </div>
 </div>
 
 <div class="container">
+    <!-- Статистика -->
     <div class="row g-4 mb-5">
         <div class="col-md-3">
-            <div class="card stat-card bg-primary text-white">
+            <div class="card stat-card text-white" style="background:var(--green-600);">
                 <div class="card-body">
                     <i class="fas fa-book"></i>
                     <h3>{{ total_books|default:"0" }}</h3>
@@ -48,7 +52,7 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card stat-card bg-success text-white">
+            <div class="card stat-card text-white" style="background:var(--green-500);">
                 <div class="card-body">
                     <i class="fas fa-user-graduate"></i>
                     <h3>{{ total_students|default:"0" }}</h3>
@@ -57,7 +61,7 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card stat-card bg-warning text-white">
+            <div class="card stat-card text-white" style="background:var(--green-700);">
                 <div class="card-body">
                     <i class="fas fa-chalkboard-teacher"></i>
                     <h3>{{ total_teachers|default:"0" }}</h3>
@@ -66,7 +70,7 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card stat-card bg-info text-white">
+            <div class="card stat-card text-white" style="background:var(--green-400);">
                 <div class="card-body">
                     <i class="fas fa-tags"></i>
                     <h3>{{ total_categories|default:"0" }}</h3>
@@ -76,28 +80,28 @@
         </div>
     </div>
 
+    <!-- Китобҳои тасодуфӣ -->
     <div class="row mb-4">
         <div class="col-12 d-flex justify-content-between align-items-center">
-            <h2 class="text-white mb-4">
-                <i class="fas fa-clock me-2"></i>Китобҳои охирин
+            <h2 class="mb-4" style="color:var(--green-800);">
+                <i class="fas fa-random me-2"></i>Китобҳои тавсияшаванда
             </h2>
-            <span class="badge bg-light text-dark p-2">{{ latest_books|length }} китоб</span>
+            <a href="{% url 'all_books' %}" class="btn btn-outline-success btn-sm">
+                <i class="fas fa-eye me-1"></i>Дидани ҳама
+            </a>
         </div>
-        
-        {% for book in latest_books %}
+
+        {% for book in random_books %}
         <div class="col-md-3 mb-4">
             <div class="card book-card h-100">
                 <div class="book-image-container">
                     {% if book.image and book.image.url %}
-                        <img src="{{ book.image.url }}" 
-                             alt="{{ book.title }}" 
-                             class="book-cover"
-                             loading="lazy"
-                             onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'default-image\'><i class=\'fas fa-book fa-4x\'></i></div>';">
+                    <img src="{{ book.image.url }}" alt="{{ book.title }}" class="book-cover" loading="lazy"
+                        onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'default-image\'><i class=\'fas fa-book fa-4x\'></i></div>';">
                     {% else %}
-                        <div class="default-image">
-                            <i class="fas fa-book fa-4x"></i>
-                        </div>
+                    <div class="default-image">
+                        <i class="fas fa-book fa-4x"></i>
+                    </div>
                     {% endif %}
                 </div>
                 <div class="card-body">
@@ -106,28 +110,28 @@
                         <i class="fas fa-user me-1"></i>{{ book.author|truncatechars:20 }}
                     </p>
                     <div class="d-flex justify-content-between align-items-center">
-                        <span class="badge bg-info">{{ book.category.name|default:"Бе категория" }}</span>
+                        <span class="badge bg-primary">{{ book.category.name|default:"Бе категория" }}</span>
                         <small class="text-muted">{{ book.year|default:"-" }}</small>
                     </div>
                 </div>
                 <div class="card-footer bg-white">
+                    <a href="{% url 'book_detail' book.id %}" class="btn btn-outline-info btn-sm w-100 mb-1">
+                        <i class="fas fa-info-circle me-1"></i>Муфассал
+                    </a>
                     {% if user.is_authenticated %}
-                        {% if user.role == 'admin' %}
-                            <a href="{% url 'read_book_with_access' book.id %}" class="btn btn-primary w-100">
-                                <i class="fas fa-book-open me-2"></i>Хондан
-                            </a>
+                        {% if user.role == 'admin' or book.has_access %}
+                        <a href="{% url 'read_book_with_access' book.id %}" class="btn btn-primary btn-sm w-100">
+                            <i class="fas fa-book-open me-2"></i>Хондан
+                        </a>
                         {% else %}
-                            <button class="btn btn-secondary w-100" disabled>
-                                <i class="fas fa-lock me-2"></i>Дастрас нест
-                            </button>
-                            <small class="text-muted d-block mt-1">
-                                Барои дастрасӣ ба админ муроҷиат кунед
-                            </small>
+                        <button class="btn btn-secondary btn-sm w-100" disabled>
+                            <i class="fas fa-lock me-2"></i>Дастрас нест
+                        </button>
                         {% endif %}
                     {% else %}
-                        <a href="{% url 'login' %}" class="btn btn-outline-primary w-100">
-                            <i class="fas fa-sign-in-alt me-2"></i>Ворид шавед
-                        </a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="fas fa-sign-in-alt me-2"></i>Ворид шавед
+                    </a>
                     {% endif %}
                 </div>
             </div>
@@ -143,22 +147,71 @@
         {% endfor %}
     </div>
 
+    <!-- ТУГМАИ ҲАМАИ КИТОБҲО -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <a href="{% url 'all_books' %}" class="btn btn-success btn-lg px-5">
+                <i class="fas fa-book-open me-2"></i>Ҳамаи китобҳо
+                <span class="badge bg-light text-dark ms-2">{{ total_books|default:"0" }}</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Китобҳои машҳур -->
     <div class="row mb-4">
         <div class="col-12 d-flex justify-content-between align-items-center">
-            <h2 class="text-white mb-4">
-                <i class="fas fa-tags me-2"></i>Категорияҳо
+            <h2 class="mb-4" style="color:var(--green-800);">
+                <i class="fas fa-fire me-2 text-warning"></i>Китобҳои машҳур
             </h2>
-            <span class="badge bg-light text-dark p-2">{{ categories|length }} категория</span>
         </div>
         
+        {% for book in popular_books %}
+        <div class="col-md-2 mb-3">
+            <div class="card popular-book h-100">
+                <div class="card-body text-center">
+                    <div class="popular-book-icon mb-2">
+                        {% if book.image %}
+                        <img src="{{ book.image.url }}" alt="{{ book.title }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 50%;">
+                        {% else %}
+                        <i class="fas fa-book fa-2x text-primary"></i>
+                        {% endif %}
+                    </div>
+                    <h6 class="card-title small">{{ book.title|truncatechars:15 }}</h6>
+                    <small class="text-muted">{{ book.author|truncatechars:10 }}</small>
+                    <div class="mt-2">
+                        <span class="badge bg-warning">
+                            <i class="fas fa-eye me-1"></i>{{ book.views }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center py-4">
+                <p class="mb-0">Ҳеҷ китобе нест</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Категорияҳо -->
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h2 class="mb-4" style="color:var(--green-800);">
+                <i class="fas fa-tags me-2"></i>Категорияҳо
+            </h2>
+            <span class="badge bg-primary p-2">{{ categories|length }} категория</span>
+        </div>
+
         {% for category in categories %}
         <div class="col-md-2 mb-3">
             <div class="card category-card h-100">
                 <div class="card-body text-center">
                     {% if category.image %}
-                        <img src="{{ category.image.url }}" alt="{{ category.name }}" class="category-img mb-2">
+                    <img src="{{ category.image.url }}" alt="{{ category.name }}" class="category-img mb-2">
                     {% else %}
-                        <i class="fas fa-folder fa-3x text-warning mb-2"></i>
+                    <i class="fas fa-folder fa-3x mb-2" style="color:var(--green-500);"></i>
                     {% endif %}
                     <h6>{{ category.name }}</h6>
                     <small class="text-muted">{{ category.book_count }} китоб</small>
@@ -175,39 +228,48 @@
         {% endfor %}
     </div>
 
+    <!-- Омӯзгорон -->
     <div class="row mb-5">
         <div class="col-12 d-flex justify-content-between align-items-center">
-            <h2 class="text-white mb-4">
+            <h2 class="mb-4" style="color:var(--green-800);">
                 <i class="fas fa-chalkboard-teacher me-2"></i>Омӯзгорони мо
             </h2>
-            <span class="badge bg-light text-dark p-2">{{ teachers|length }} нафар</span>
+            <span class="badge bg-primary p-2">{{ teachers|length }} нафар</span>
         </div>
-        
+
         {% for teacher in teachers %}
         <div class="col-md-3 mb-4">
             <div class="card teacher-card h-100">
                 <div class="card-body text-center">
                     <div class="teacher-avatar mb-3">
                         {% if teacher.avatar %}
-                            <img src="{{ teacher.avatar.url }}" alt="{{ teacher.username }}">
+                        <img src="{{ teacher.avatar.url }}" alt="{{ teacher.username }}">
                         {% else %}
-                            <div class="default-avatar">
-                                <span>{{ teacher.username|first|upper }}</span>
-                            </div>
+                        <div class="default-avatar">
+                            <span>{{ teacher.username|first|upper }}</span>
+                        </div>
                         {% endif %}
                     </div>
                     <h5>{{ teacher.get_full_name|default:teacher.username }}</h5>
                     <p class="text-muted mb-1">{{ teacher.specialty|default:"Омӯзгор" }}</p>
-                    <p class="small text-warning">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star-half-alt"></i>
-                    </p>
-                    <button class="btn btn-outline-primary btn-sm w-100" onclick="alert('Маълумот тайёр нест')">
-                        <i class="fas fa-info-circle me-1"></i>Муфассал
-                    </button>
+                    {% if teacher.experience %}
+                    <p class="small text-muted">Таҷриба: {{ teacher.experience }} сол</p>
+                    {% endif %}
+                    {% if teacher.degree %}
+                    <p class="small text-success">{{ teacher.degree }}</p>
+                    {% endif %}
+                    <div class="mt-2">
+                        {% if user.is_authenticated and user.role == 'admin' %}
+                        <a href="{% url 'edit_user' teacher.id %}" class="btn btn-outline-warning btn-sm w-100">
+                            <i class="fas fa-edit me-1"></i>Таҳрир
+                        </a>
+                        {% else %}
+                        <!-- Танҳо маълумотро нишон диҳед, бе тугма -->
+                        <button class="btn btn-outline-secondary btn-sm w-100" disabled>
+                            <i class="fas fa-info-circle me-1"></i>Маълумот
+                        </button>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </div>
@@ -223,11 +285,56 @@
 </div>
 
 <style>
-    .hero-section {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        margin-top: -1.5rem;
+    :root {
+        --green-50: #f0fdf4;
+        --green-100: #dcfce7;
+        --green-200: #bbf7d0;
+        --green-300: #86efac;
+        --green-400: #4ade80;
+        --green-500: #22c55e;
+        --green-600: #16a34a;
+        --green-700: #15803d;
+        --green-800: #166534;
+        --green-900: #14532d;
     }
-    
+
+    .hero-section {
+        position: relative;
+        overflow: hidden;
+        margin-top: -1.5rem;
+        min-height: 420px;
+    }
+
+    .hero-video {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        min-width: 100%;
+        min-height: 100%;
+        width: auto;
+        height: auto;
+        transform: translate(-50%, -50%);
+        object-fit: cover;
+        z-index: 0;
+    }
+
+    .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 1;
+    }
+
+    .hero-logo-img {
+        filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.3)) brightness(1.15);
+        animation: heroFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes heroFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-12px); }
+    }
+
     .stat-card {
         position: relative;
         overflow: hidden;
@@ -235,81 +342,106 @@
         border: none;
         min-height: 140px;
     }
-    
+
     .stat-card:hover {
         transform: translateY(-5px);
     }
-    
+
     .stat-card i {
         position: absolute;
         right: 15px;
         bottom: 15px;
         font-size: 3rem;
-        opacity: 0.3;
+        opacity: 0.25;
     }
-    
+
     .book-card {
         transition: all 0.3s;
-        border: none;
+        border: 1px solid var(--green-100);
         overflow: hidden;
-        border-radius: 15px;
+        border-radius: 14px;
     }
-    
+
     .book-card:hover {
         transform: translateY(-5px);
-        box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        box-shadow: 0 12px 28px rgba(22, 163, 74, 0.12);
     }
-    
+
     .book-image-container {
         height: 200px;
         overflow: hidden;
-        background: #f8f9fa;
+        background: var(--green-50);
         display: flex;
         align-items: center;
         justify-content: center;
-        border-top-left-radius: 15px;
-        border-top-right-radius: 15px;
     }
-    
+
     .book-cover {
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform 0.5s;
+        transition: transform 0.4s;
     }
-    
+
     .book-cover:hover {
-        transform: scale(1.1);
+        transform: scale(1.06);
     }
-    
+
     .default-image {
         width: 100%;
         height: 100%;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        font-size: 3rem;
+        background: var(--green-100);
+        color: var(--green-600);
     }
-    
+
+    .popular-book {
+        transition: all 0.3s;
+        border: 1px solid var(--green-100);
+        border-radius: 12px;
+        background: white;
+    }
+
+    .popular-book:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .popular-book-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto;
+        border-radius: 50%;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+    }
+
     .category-card {
         transition: all 0.3s;
         cursor: pointer;
-        border: none;
-        border-radius: 15px;
+        border: 1px solid var(--green-100);
+        border-radius: 14px;
     }
-    
+
     .category-card:hover {
         transform: translateY(-3px);
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: var(--green-600);
         color: white;
     }
-    
+
     .category-card:hover .text-muted {
         color: white !important;
     }
-    
+
+    .category-card:hover i {
+        color: white !important;
+    }
+
     .category-img {
         width: 50px;
         height: 50px;
@@ -317,37 +449,37 @@
         object-fit: cover;
         margin: 0 auto;
     }
-    
+
     .teacher-card {
         transition: transform 0.3s;
-        border: none;
-        border-radius: 15px;
+        border: 1px solid var(--green-100);
+        border-radius: 14px;
     }
-    
+
     .teacher-card:hover {
         transform: translateY(-5px);
-        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        box-shadow: 0 10px 24px rgba(22, 163, 74, 0.10);
     }
-    
+
     .teacher-avatar {
         width: 100px;
         height: 100px;
         margin: 0 auto;
         border-radius: 50%;
         overflow: hidden;
-        border: 3px solid #667eea;
+        border: 3px solid var(--green-500);
     }
-    
+
     .teacher-avatar img {
         width: 100%;
         height: 100%;
         object-fit: cover;
     }
-    
+
     .default-avatar {
         width: 100%;
         height: 100%;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: var(--green-600);
         color: white;
         display: flex;
         align-items: center;
@@ -355,62 +487,39 @@
         font-size: 2.5rem;
         font-weight: bold;
     }
-    
-    .fade-in {
-        animation: fadeIn 0.5s ease-out;
+
+    .text-white-50 {
+        color: rgba(255, 255, 255, 0.75);
     }
-    
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-    
+
     .badge {
         font-size: 0.9rem;
         padding: 8px 12px;
     }
-    
-    @media (max-width: 768px) {
-        .hero-section h1 {
-            font-size: 2.5rem;
-        }
-        
-        .stat-card {
-            min-height: 120px;
-        }
-        
-        .stat-card i {
-            font-size: 2.5rem;
-        }
-        
-        .col-md-2 {
-            flex: 0 0 auto;
-            width: 50%;
-        }
-        
-        .d-flex.gap-3 {
-            flex-direction: column;
-        }
-        
-        .d-flex.gap-3 .btn {
-            width: 100%;
-        }
+
+    .btn-outline-success {
+        border: 1px solid var(--green-500);
+        color: var(--green-600);
     }
-    
+
+    .btn-outline-success:hover {
+        background: var(--green-500);
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .hero-section h1 { font-size: 2.5rem; }
+        .stat-card { min-height: 120px; }
+        .stat-card i { font-size: 2.5rem; }
+        .col-md-2 { flex: 0 0 auto; width: 50%; }
+        .d-flex.gap-3 { flex-direction: column; }
+        .d-flex.gap-3 .btn { width: 100%; }
+        .btn-success.btn-lg { width: 100%; }
+    }
+
     @media (max-width: 576px) {
-        .col-md-2 {
-            width: 100%;
-        }
-        
-        h2 {
-            font-size: 1.5rem;
-        }
+        .col-md-2 { width: 100%; }
+        h2 { font-size: 1.5rem; }
     }
 </style>
 {% endblock %}

@@ -17,26 +17,46 @@ class Category(models.Model):
         verbose_name_plural = "Категорияҳо"
 
 
-class Course(models.Model):
-    name = models.CharField(max_length=100, verbose_name="Ном")
-    year = models.IntegerField(default=1, verbose_name="Сол")
+class Faculty(models.Model):
+    """Модели факултет"""
+    name = models.CharField(max_length=200, verbose_name="Номи факултет", unique=True)
     description = models.TextField(blank=True, verbose_name="Тавсиф")
-    image = models.ImageField(upload_to='courses/', null=True, blank=True, verbose_name="Акс")
+    image = models.ImageField(upload_to='faculties/', null=True, blank=True, verbose_name="Акс")
     created_at = models.DateTimeField(auto_now_add=True)
     
     def __str__(self):
-        return f"{self.name} - Курси {self.year}"
+        return self.name
     
     class Meta:
-        verbose_name = "Курс"
-        verbose_name_plural = "Курсҳо"
+        verbose_name = "Факултет"
+        verbose_name_plural = "Факултетҳо"
+        ordering = ['name']
+
+
+class Specialization(models.Model):
+    """Модели ихтисос (ба факултет вобаста аст)"""
+    name = models.CharField(max_length=200, verbose_name="Номи ихтисос")
+    faculty = models.ForeignKey(Faculty, on_delete=models.CASCADE, related_name='specializations', verbose_name="Факултет")
+    code = models.CharField(max_length=20, blank=True, verbose_name="Рамзи ихтисос")
+    description = models.TextField(blank=True, verbose_name="Тавсиф")
+    image = models.ImageField(upload_to='specializations/', null=True, blank=True, verbose_name="Акс")
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+        return f"{self.name} ({self.faculty.name})"
+    
+    class Meta:
+        verbose_name = "Ихтисос"
+        verbose_name_plural = "Ихтисосҳо"
+        ordering = ['faculty__name', 'name']
+        unique_together = ['name', 'faculty']
 
 
 class Book(models.Model):
     title = models.CharField(max_length=200, verbose_name="Ном")
     author = models.CharField(max_length=100, verbose_name="Муаллиф")
     category = models.ForeignKey(Category, on_delete=models.CASCADE, verbose_name="Категория")
-    course = models.ForeignKey(Course, on_delete=models.CASCADE, verbose_name="Курс")
+    specialization = models.ForeignKey(Specialization, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Ихтисос")
     year = models.IntegerField(default=2024, verbose_name="Соли нашр")
     pages = models.IntegerField(default=0, verbose_name="Саҳифа")
     language = models.CharField(max_length=50, default="Тоҷикӣ", verbose_name="Забон")
@@ -55,15 +75,13 @@ class Book(models.Model):
         return self.title
     
     def is_accessible_by(self, user):
-        """Санҷидани дастрасии корбар ба китоб"""
         if user.role == 'admin':
             return True
         
-        # Санҷидани дархости фаъол
         active_request = self.bookrequest_set.filter(
             user=user,
             status='approved',
-            access_until__gt=timezone.now()  # МУҲИМ: access_until, на access_until
+            access_until__gt=timezone.now()
         ).exists()
         
         return active_request
@@ -86,9 +104,19 @@ class User(AbstractUser):
         ('blocked', 'Блокшуда'),
     )
     
+    YEAR_CHOICES = (
+        (1, 'Курси 1'),
+        (2, 'Курси 2'),
+        (3, 'Курси 3'),
+        (4, 'Курси 4'),
+    )
+    
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='student', verbose_name="Нақш")
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='active', verbose_name="Ҳолат")
-    course = models.ForeignKey(Course, null=True, blank=True, on_delete=models.SET_NULL, verbose_name="Курс")
+    
+    # Барои донишҷӯён
+    course_year = models.IntegerField(choices=YEAR_CHOICES, null=True, blank=True, verbose_name="Соли курс")
+    specialization = models.ForeignKey(Specialization, on_delete=models.SET_NULL, null=True, blank=True, verbose_name="Ихтисос")
     
     # Маълумоти шахсӣ
     avatar = models.ImageField(upload_to='avatars/', null=True, blank=True, verbose_name="Аватар")
@@ -119,6 +147,12 @@ class User(AbstractUser):
     def is_blocked(self):
         return self.status == 'blocked'
     
+    @property
+    def faculty_name(self):
+        if self.specialization:
+            return self.specialization.faculty.name
+        return "-"
+    
     class Meta:
         verbose_name = "Корбар"
         verbose_name_plural = "Корбарон"
@@ -143,14 +177,12 @@ class BookRequest(models.Model):
     request_type = models.CharField(max_length=10, choices=REQUEST_TYPE_CHOICES, default='self', verbose_name="Навъи дархост")
     duration_hours = models.IntegerField(default=2, verbose_name="Давомнокӣ (соат)")
     
-    # Вақтҳо
     requested_at = models.DateTimeField(auto_now_add=True, verbose_name="Дархост шуд")
     approved_at = models.DateTimeField(null=True, blank=True, verbose_name="Тасдиқ шуд")
     access_until = models.DateTimeField(null=True, blank=True, verbose_name="Дастрас то")
     completed_at = models.DateTimeField(null=True, blank=True, verbose_name="Анҷом ёфт")
     viewed_at = models.DateTimeField(null=True, blank=True, verbose_name="Дида шуд")
     
-    # Ҳолат ва эзоҳҳо
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending', verbose_name="Ҳолат")
     reason = models.TextField(blank=True, verbose_name="Сабаб")
     admin_notes = models.TextField(blank=True, verbose_name="Эзоҳи админ")
@@ -164,29 +196,24 @@ class BookRequest(models.Model):
         return f"{self.user.username} - {self.book.title} ({self.get_status_display()})"
     
     def approve(self, hours=None):
-        """Тасдиқ кардани дархост"""
         if hours:
             self.duration_hours = hours
-        
         self.status = 'approved'
         self.approved_at = timezone.now()
         self.access_until = timezone.now() + timedelta(hours=self.duration_hours)
         self.save()
     
     def reject(self, reason=""):
-        """Рад кардани дархост"""
         self.status = 'rejected'
         self.reason = reason
         self.save()
     
     def complete(self):
-        """Анҷом додани дархост"""
         self.status = 'completed'
         self.completed_at = timezone.now()
         self.save()
     
     def expire(self):
-        """Санҷидани мӯҳлат ва гузаронидани он"""
         if self.status == 'approved' and self.access_until and self.access_until < timezone.now():
             self.status = 'expired'
             self.save()
@@ -194,18 +221,14 @@ class BookRequest(models.Model):
         return False
     
     def is_active(self):
-        """Санҷидани фаъол будани дархост"""
         return self.status == 'approved' and self.access_until and self.access_until > timezone.now()
     
     def time_remaining(self):
-        """Вақти боқимонда"""
         if not self.is_active():
             return "Вақт тамом"
-        
         remaining = self.access_until - timezone.now()
         hours = remaining.seconds // 3600
         minutes = (remaining.seconds % 3600) // 60
-        
         if remaining.days > 0:
             return f"{remaining.days} рӯз {hours} соат"
         elif hours > 0:
@@ -214,7 +237,6 @@ class BookRequest(models.Model):
             return f"{minutes} дақиқа"
     
     def get_duration_display(self):
-        """Нишон додани давомнокӣ"""
         if self.duration_hours < 24:
             return f"{self.duration_hours} соат"
         else:
@@ -241,7 +263,6 @@ class ReadingHistory(models.Model):
     
     
 class AccessLog(models.Model):
-    """Модели барои сабти ҳар дастрасӣ ба китоб"""
     user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Корбар")
     book = models.ForeignKey(Book, on_delete=models.CASCADE, verbose_name="Китоб")
     access_given_at = models.DateTimeField(auto_now_add=True, verbose_name="Дастрасӣ дода шуд")
@@ -259,7 +280,6 @@ class AccessLog(models.Model):
 
 
 class VisitLog(models.Model):
-    """Модели барои сабти рафтуомад ба китобхона"""
     user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Корбар")
     login_at = models.DateTimeField(auto_now_add=True, verbose_name="Ворид шуд")
     logout_at = models.DateTimeField(null=True, blank=True, verbose_name="Баромад")
@@ -275,7 +295,6 @@ class VisitLog(models.Model):
     
     
 class BookAccess(models.Model):
-    """Модели дастрасӣ ба китобҳо"""
     ACCESS_TYPE_CHOICES = (
         ('zal', 'Дар толор'),
         ('home', 'Дар хона'),
@@ -285,19 +304,16 @@ class BookAccess(models.Model):
     book = models.ForeignKey('Book', on_delete=models.CASCADE, related_name='accesses')
     access_type = models.CharField(max_length=10, choices=ACCESS_TYPE_CHOICES, default='home')
     
-    # Давомнокӣ
     duration_value = models.IntegerField(default=2, verbose_name="Давомнокӣ")
     duration_unit = models.CharField(max_length=5, default='hours', choices=[
         ('hours', 'Соат'),
         ('days', 'Рӯз'),
     ], verbose_name="Воҳиди давомнокӣ")
     
-    # Вақтҳо
     given_at = models.DateTimeField(auto_now_add=True, verbose_name="Дастрасӣ дода шуд")
     expires_at = models.DateTimeField(verbose_name="Мӯҳлат ба охир мерасад")
     used_at = models.DateTimeField(null=True, blank=True, verbose_name="Истифода шуд")
     
-    # Ҳолат
     status = models.CharField(max_length=20, default='active', choices=[
         ('active', 'Фаъол'),
         ('expired', 'Мӯҳлат гузашта'),
@@ -305,7 +321,6 @@ class BookAccess(models.Model):
         ('revoked', 'Бекор шуд'),
     ])
     
-    # Эзоҳҳо
     admin_notes = models.TextField(blank=True, verbose_name="Эзоҳи админ")
     used_by_admin = models.ForeignKey('User', on_delete=models.SET_NULL, null=True, related_name='given_accesses')
     
@@ -318,10 +333,6 @@ class BookAccess(models.Model):
         return f"{self.user.username} - {self.book.title} ({self.get_access_type_display()})"
     
     def save(self, *args, **kwargs):
-        """Пеш аз захира, expires_at-ро ҳисоб мекунем"""
-        from django.utils import timezone
-        from datetime import timedelta
-        
         if not self.expires_at:
             if self.duration_unit == 'hours':
                 self.expires_at = timezone.now() + timedelta(hours=self.duration_value)
@@ -333,15 +344,12 @@ class BookAccess(models.Model):
         return self.status == 'active' and self.expires_at > timezone.now()
     
     def time_remaining(self):
-        """Вақти боқимондаро нишон медиҳад"""
         if not self.is_active():
             return "Вақт тамом"
-        
         remaining = self.expires_at - timezone.now()
         days = remaining.days
         hours = remaining.seconds // 3600
         minutes = (remaining.seconds % 3600) // 60
-        
         if days > 0:
             return f"{days} рӯз {hours} соат"
         elif hours > 0:
@@ -350,20 +358,12 @@ class BookAccess(models.Model):
             return f"{minutes} дақиқа"
     
     def get_duration_display(self):
-        """Нишон додани давомнокӣ"""
         if self.duration_unit == 'hours':
-            if self.duration_value == 1:
-                return f"{self.duration_value} соат"
-            else:
-                return f"{self.duration_value} соат"
+            return f"{self.duration_value} соат"
         else:
-            if self.duration_value == 1:
-                return f"{self.duration_value} рӯз"
-            else:
-                return f"{self.duration_value} рӯз"
+            return f"{self.duration_value} рӯз"
     
     def use_access(self):
-        """Истифодаи дастрасӣ"""
         self.status = 'used'
         self.used_at = timezone.now()
         self.save()
@@ -377,7 +377,6 @@ class BookAccess(models.Model):
 
 
 class BookAccessHistory(models.Model):
-    """Таърихи истифодаи дастрасӣ"""
     user = models.ForeignKey('User', on_delete=models.CASCADE, related_name='access_history')
     book = models.ForeignKey('Book', on_delete=models.CASCADE, related_name='access_history')
     access = models.ForeignKey(BookAccess, on_delete=models.CASCADE, null=True, blank=True)

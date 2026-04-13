@@ -20,42 +20,58 @@
                         <tr>
                             <th style="width: 40%">Донишҷӯ:</th>
                             <td>
-                                <strong>{{ request.user.username }}</strong>
-                                {% if request.user.get_full_name %}
-                                <br><small>{{ request.user.get_full_name }}</small>
+                                <strong>{{ access.user.username }}</strong>
+                                {% if access.user.get_full_name %}
+                                <br><small>{{ access.user.get_full_name }}</small>
                                 {% endif %}
-                            </td>
-                        </tr>
-                        <tr>
+                             </td>
+                         </tr>
+                         <tr>
                             <th>Китоб:</th>
                             <td>
-                                <strong>{{ request.book.title }}</strong><br>
-                                <small>{{ request.book.author }}</small>
+                                <strong>{{ access.book.title }}</strong><br>
+                                <small>{{ access.book.author }}</small>
                             </td>
-                        </tr>
-                        <tr>
+                         </tr>
+                         <tr>
+                            <th>Навъи хониш:</th>
+                            <td>
+                                {% if access.access_type == 'zal' %}
+                                    <span class="badge bg-info">Дар толор</span>
+                                {% else %}
+                                    <span class="badge bg-success">Дар хона</span>
+                                {% endif %}
+                            </td>
+                         </tr>
+                         <tr>
                             <th>Давомнокӣ:</th>
-                            <td>{{ request.get_duration_display }}</td>
-                        </tr>
-                        <tr>
-                            <th>Тасдиқ шуд:</th>
-                            <td>{{ request.approved_at|date:"d.m.Y H:i" }}</td>
-                        </tr>
-                        <tr>
-                            <th>Мӯҳлат ба охир мерасад:</th>
-                            <td>{{ request.access_until|date:"d.m.Y H:i" }}</td>
-                        </tr>
-                        <tr>
+                            <td>
+                                {% if access.duration_unit == 'hours' %}
+                                    {{ access.duration_value }} соат
+                                {% else %}
+                                    {{ access.duration_value }} рӯз
+                                {% endif %}
+                            </td>
+                         </tr>
+                         <tr>
+                            <th>Санаи додани дастрасӣ:</th>
+                            <td>{{ access.given_at|date:"d.m.Y H:i" }}</td>
+                         </tr>
+                         <tr>
+                            <th>Мӯҳлат то:</th>
+                            <td>{{ access.expires_at|date:"d.m.Y H:i" }}</td>
+                         </tr>
+                         <tr>
                             <th>Вақти боқимонда:</th>
                             <td>
-                                {% if request.is_active %}
-                                    <span class="badge bg-success">{{ request.time_remaining }}</span>
+                                {% if access.is_active %}
+                                    <span class="badge bg-success">{{ access.time_remaining }}</span>
                                 {% else %}
                                     <span class="badge bg-secondary">Мӯҳлат гузашта</span>
                                 {% endif %}
                             </td>
-                        </tr>
-                    </table>
+                         </tr>
+                     </table>
                     
                     <form method="post">
                         {% csrf_token %}

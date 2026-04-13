@@ -20,7 +20,7 @@
         </div>
     </div>
 
-    <!-- Кардҳои статистика -->
+    <!-- Кардҳои статистикаи асосӣ -->
     <div class="row g-4 mb-5">
         <div class="col-md-3">
             <div class="card bg-info text-white stat-card">
@@ -52,17 +52,17 @@
         <div class="col-md-3">
             <div class="card bg-primary text-white stat-card">
                 <div class="card-body">
-                    <i class="fas fa-door-open"></i>
-                    <h2>{{ total_visits }}</h2>
-                    <p class="mb-0">Рафтуомад</p>
+                    <i class="fas fa-book-open"></i>
+                    <h2>{{ total_read }}</h2>
+                    <p class="mb-0">Китобҳои хондашуда</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 30 рӯзи охир -->
+    <!-- Статистикаи иловагӣ -->
     <div class="row g-4 mb-5">
-        <div class="col-md-4">
+        <div class="col-md-3">
             <div class="card bg-secondary text-white">
                 <div class="card-body">
                     <h6>Дастрасӣ дар 30 рӯз</h6>
@@ -70,7 +70,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <div class="card bg-secondary text-white">
                 <div class="card-body">
                     <h6>Рафтуомад дар 30 рӯз</h6>
@@ -78,11 +78,19 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <div class="card bg-secondary text-white">
                 <div class="card-body">
                     <h6>Донишҷӯёни фаъол (30 рӯз)</h6>
                     <h2>{{ active_students }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-secondary text-white">
+                <div class="card-body">
+                    <h6>Китобҳои хондашуда (30 рӯз)</h6>
+                    <h2>{{ recent_read }}</h2>
                 </div>
             </div>
         </div>
@@ -97,7 +105,52 @@
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
-                        <table class="table">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Номи китоб</th>
+                                    <th>Муаллиф</th>
+                                    <th>Шумораи хондан</th>
+                                    <th>Фоиз</th>
+                                 </thead>
+                            <tbody>
+                                {% for book in top_books %}
+                                <tr>
+                                    <td class="text-center">{{ forloop.counter }}</td>
+                                    <td><strong>{{ book.title }}</strong></td>
+                                    <td>{{ book.author }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ book.read_count }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar bg-success" style="width: {% widthratio book.read_count total_read 100 %}%"></div>
+                                        </div>
+                                        <small>{% widthratio book.read_count total_read 100 %}%</small>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center">Ҳеҷ маълумоте нест</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Китобҳои камтар хондашуда -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-line me-2 text-danger"></i>Китобҳои камтар хондашуда</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
                             <thead>
                                 <tr>
                                     <th>#</th>
@@ -106,12 +159,12 @@
                                     <th>Шумораи хондан</th>
                                  </thead>
                             <tbody>
-                                {% for book in top_books %}
+                                {% for book in bottom_books %}
                                 <tr>
-                                    <td>{{ forloop.counter }}</td>
-                                    <td>{{ book.title }}</td>
+                                    <td class="text-center">{{ forloop.counter }}</td>
+                                    <td><strong>{{ book.title }}</strong></td>
                                     <td>{{ book.author }}</td>
-                                    <td><span class="badge bg-primary">{{ book.access_count }}</span></td>
+                                    <td><span class="badge bg-secondary">{{ book.read_count }}</span></td>
                                 </tr>
                                 {% empty %}
                                 <tr>
@@ -124,8 +177,10 @@
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Рафтуомади рӯзона -->
+    <!-- Рафтуомади рӯзона -->
+    <div class="row mb-5">
         <div class="col-md-6">
             <div class="card h-100">
                 <div class="card-header bg-white">
@@ -133,6 +188,18 @@
                 </div>
                 <div class="card-body">
                     <canvas id="visitsChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Хондани китобҳо дар 7 рӯз -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-book-reader me-2 text-success"></i>Китобҳои хондашуда дар 7 рӯзи охир</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="readChart" height="250"></canvas>
                 </div>
             </div>
         </div>
@@ -147,6 +214,42 @@
                 </div>
                 <div class="card-body">
                     <canvas id="accessChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистикаи корбарон -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-users me-2 text-primary"></i>Статистикаи корбарон</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center p-3 border rounded">
+                                <i class="fas fa-user-graduate fa-3x text-info mb-2"></i>
+                                <h4>{{ total_students }}</h4>
+                                <p class="text-muted">Донишҷӯён</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 border rounded">
+                                <i class="fas fa-chalkboard-teacher fa-3x text-success mb-2"></i>
+                                <h4>{{ total_teachers }}</h4>
+                                <p class="text-muted">Омӯзгорон</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 border rounded">
+                                <i class="fas fa-user-check fa-3x text-warning mb-2"></i>
+                                <h4>{{ active_students }}</h4>
+                                <p class="text-muted">Донишҷӯёни фаъол (30 рӯз)</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -206,6 +309,33 @@
             }
         }
     });
+
+    // Чарти хондани китобҳо
+    const readCtx = document.getElementById('readChart').getContext('2d');
+    new Chart(readCtx, {
+        type: 'line',
+        data: {
+            labels: [{% for r in weekly_read %}'{{ r.date }}',{% endfor %}],
+            datasets: [{
+                label: 'Шумораи хондани китобҳо',
+                data: [{% for r in weekly_read %}{{ r.count }},{% endfor %}],
+                backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                borderColor: 'rgba(34, 197, 94, 1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 }
+                }
+            }
+        }
+    });
 </script>
 
 <style>
@@ -223,6 +353,21 @@
         bottom: 15px;
         font-size: 3rem;
         opacity: 0.3;
+    }
+    .progress {
+        background-color: #e9ecef;
+        border-radius: 10px;
+    }
+    .progress-bar {
+        border-radius: 10px;
+        transition: width 0.5s ease;
+    }
+    .border {
+        transition: transform 0.3s;
+    }
+    .border:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
     }
 </style>
 {% endblock %}
