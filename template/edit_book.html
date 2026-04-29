@@ -33,7 +33,7 @@
                             </div>
                         </div>
                         
-                        <!-- Категория ва курс -->
+                        <!-- Категория -->
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
@@ -50,39 +50,44 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">Курс <span class="text-danger">*</span></label>
-                                    <select name="course" class="form-control" required>
-                                        <option value="">-- Интихоб кунед --</option>
-                                        {% for course in courses %}
-                                        <option value="{{ course.id }}" {% if edit_book.course.id == course.id %}selected{% endif %}>
-                                            {{ course.name }} (Курси {{ course.year }})
-                                        </option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Сол ва забон -->
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="mb-3">
                                     <label class="form-label">Соли нашр</label>
                                     <input type="number" name="year" class="form-control" value="{{ edit_book.year|default:'2024' }}" min="1900" max="2100">
                                 </div>
                             </div>
-                            <div class="col-md-4">
+                        </div>
+                        
+                        <!-- Саҳифа ва забон -->
+                        <div class="row">
+                            <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label">Саҳифа</label>
                                     <input type="number" name="pages" class="form-control" value="{{ edit_book.pages|default:'0' }}" min="0">
                                 </div>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label">Забон</label>
                                     <input type="text" name="language" class="form-control" value="{{ edit_book.language|default:'Тоҷикӣ' }}">
                                 </div>
                             </div>
+                        </div>
+                        
+                        <!-- Ихтисос (ихтиёрӣ) -->
+                        <div class="mb-3">
+                            <label class="form-label">Ихтисос (ихтиёрӣ)</label>
+                            <select name="specialization" class="form-control">
+                                <option value="">-- Интихоб кунед --</option>
+                                {% for spec in specializations %}
+                                <option value="{{ spec.id }}" {% if edit_book.specialization.id == spec.id %}selected{% endif %}>
+                                    {% if spec.code %}
+                                        {{ spec.code }} - {{ spec.name }} ({{ spec.faculty.name }})
+                                    {% else %}
+                                        {{ spec.name }} ({{ spec.faculty.name }})
+                                    {% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Ихтисосе, ки ба китоб алоқаманд аст (ихтиёрӣ)</small>
                         </div>
                         
                         <!-- Тавсиф -->
@@ -108,7 +113,7 @@
                                     </div>
                                     {% endif %}
                                     <input type="file" name="image" class="form-control" accept="image/*">
-                                    <small class="text-muted">Формат: PNG, JPG, JPEG. Агар файл интихоб накунед, акси қаблӣ боқӣ мемонад.</small>
+                                    <small class="text-muted">Формат: PNG, JPG, JPEG</small>
                                 </div>
                             </div>
                             
@@ -128,7 +133,7 @@
                                     </div>
                                     {% endif %}
                                     <input type="file" name="file" class="form-control" accept=".pdf">
-                                    <small class="text-muted">Файл бояд PDF бошад. Агар файл интихоб накунед, файли қаблӣ боқӣ мемонад.</small>
+                                    <small class="text-muted">Файл бояд PDF бошад</small>
                                 </div>
                             </div>
                         </div>
@@ -205,12 +210,35 @@
         const title = document.querySelector('input[name="title"]').value;
         const author = document.querySelector('input[name="author"]').value;
         const category = document.querySelector('select[name="category"]').value;
-        const course = document.querySelector('select[name="course"]').value;
         
-        if (!title || !author || !category || !course) {
+        if (!title || !author || !category) {
             e.preventDefault();
-            alert('❌ Номи китоб, муаллиф, категория ва курс ҳатмианд!');
+            alert('❌ Номи китоб, муаллиф ва категория ҳатмианд!');
         }
     });
+    
+    // Пешнамоиши акс
+    const imageInput = document.querySelector('input[name="image"]');
+    if (imageInput) {
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const preview = document.querySelector('.img-thumbnail');
+                    if (preview) {
+                        preview.src = event.target.result;
+                    } else {
+                        const img = document.createElement('img');
+                        img.src = event.target.result;
+                        img.className = 'img-thumbnail mb-2';
+                        img.style.maxHeight = '100px';
+                        this.parentElement.insertBefore(img, this.parentElement.firstChild);
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    }
 </script>
 {% endblock %}

@@ -753,9 +753,17 @@ def edit_book(request, pk):
     
     book = get_object_or_404(Book, id=pk)
     categories = Category.objects.all()
-    specializations = Specialization.objects.all().select_related('faculty')
+    specializations = Specialization.objects.select_related('faculty').all().order_by('faculty__name', 'name')
     
     if request.method == 'POST':
+        # Барои тафтиши POST маълумот
+        print("=" * 50)
+        print("POST маълумот:")
+        for key, value in request.POST.items():
+            print(f"{key}: {value}")
+        print("=" * 50)
+        
+        # Маълумоти асосӣ
         book.title = request.POST.get('title', book.title)
         book.author = request.POST.get('author', book.author)
         book.year = request.POST.get('year', book.year)
@@ -763,11 +771,22 @@ def edit_book(request, pk):
         book.language = request.POST.get('language', 'Тоҷикӣ')
         book.description = request.POST.get('description', '')
         
-        if request.POST.get('category'):
-            book.category_id = int(request.POST.get('category'))
-        if request.POST.get('specialization'):
-            book.specialization_id = int(request.POST.get('specialization'))
+        # Категория - МУҲИМ
+        category_id = request.POST.get('category')
+        if category_id and category_id.isdigit():
+            book.category_id = int(category_id)
+            print(f"Категорияи нав: {category_id}")
+        else:
+            print("Категория интихоб нашуд!")
         
+        # Ихтисос (ихтиёрӣ)
+        specialization_id = request.POST.get('specialization')
+        if specialization_id and specialization_id.isdigit():
+            book.specialization_id = int(specialization_id)
+        else:
+            book.specialization = None
+        
+        # Акси китоб
         if 'remove_image' in request.POST and book.image:
             book.image.delete()
             book.image = None
@@ -776,6 +795,7 @@ def edit_book(request, pk):
                 book.image.delete()
             book.image = request.FILES['image']
         
+        # Файли китоб
         if 'remove_file' in request.POST and book.file:
             book.file.delete()
             book.file = None
@@ -784,8 +804,13 @@ def edit_book(request, pk):
                 book.file.delete()
             book.file = request.FILES['file']
         
-        book.save()
-        messages.success(request, f'✅ Китоби "{book.title}" тағйир дода шуд!')
+        try:
+            book.save()
+            messages.success(request, f'✅ Китоби "{book.title}" бомуваффақият тағйир дода шуд!')
+        except Exception as e:
+            messages.error(request, f'❌ Хатогӣ: {str(e)}')
+            print(f"Хатогӣ: {e}")
+        
         return redirect('admin_books')
     
     context = {
@@ -872,7 +897,6 @@ def admin_give_access(request):
         'day_options': [{'value': i, 'label': f'{i} рӯз'} for i in [1, 2, 3, 5, 7, 14, 30]],
         'search_user': search_user, 'search_book': search_book,
     })
-
 
 @login_required
 def admin_access_list(request):
