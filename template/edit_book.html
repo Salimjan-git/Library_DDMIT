@@ -33,7 +33,7 @@
                             </div>
                         </div>
                         
-                        <!-- Категория -->
+                        <!-- Категория (танҳо категория, курс нест) -->
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
@@ -70,24 +70,6 @@
                                     <input type="text" name="language" class="form-control" value="{{ edit_book.language|default:'Тоҷикӣ' }}">
                                 </div>
                             </div>
-                        </div>
-                        
-                        <!-- Ихтисос (ихтиёрӣ) -->
-                        <div class="mb-3">
-                            <label class="form-label">Ихтисос (ихтиёрӣ)</label>
-                            <select name="specialization" class="form-control">
-                                <option value="">-- Интихоб кунед --</option>
-                                {% for spec in specializations %}
-                                <option value="{{ spec.id }}" {% if edit_book.specialization.id == spec.id %}selected{% endif %}>
-                                    {% if spec.code %}
-                                        {{ spec.code }} - {{ spec.name }} ({{ spec.faculty.name }})
-                                    {% else %}
-                                        {{ spec.name }} ({{ spec.faculty.name }})
-                                    {% endif %}
-                                </option>
-                                {% endfor %}
-                            </select>
-                            <small class="text-muted">Ихтисосе, ки ба китоб алоқаманд аст (ихтиёрӣ)</small>
                         </div>
                         
                         <!-- Тавсиф -->
@@ -193,52 +175,25 @@
             transform: translateY(0);
         }
     }
-    
-    .form-check-label {
-        font-size: 0.9rem;
-    }
 </style>
 
 <script>
-    // Пешгирии дубора фиристодани форма
-    if (window.history.replaceState) {
-        window.history.replaceState(null, null, window.location.href);
-    }
-    
-    // Тасдиқ пеш аз сабт
+    // Тасдиқ пеш аз сабт (танҳо барои категория)
     document.getElementById('editBookForm').addEventListener('submit', function(e) {
         const title = document.querySelector('input[name="title"]').value;
         const author = document.querySelector('input[name="author"]').value;
         const category = document.querySelector('select[name="category"]').value;
         
-        if (!title || !author || !category) {
+        if (!title) {
             e.preventDefault();
-            alert('❌ Номи китоб, муаллиф ва категория ҳатмианд!');
+            alert('❌ Номи китобро ворид кунед!');
+        } else if (!author) {
+            e.preventDefault();
+            alert('❌ Номи муаллифро ворид кунед!');
+        } else if (!category) {
+            e.preventDefault();
+            alert('❌ Категорияро интихоб кунед!');
         }
     });
-    
-    // Пешнамоиши акс
-    const imageInput = document.querySelector('input[name="image"]');
-    if (imageInput) {
-        imageInput.addEventListener('change', function(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    const preview = document.querySelector('.img-thumbnail');
-                    if (preview) {
-                        preview.src = event.target.result;
-                    } else {
-                        const img = document.createElement('img');
-                        img.src = event.target.result;
-                        img.className = 'img-thumbnail mb-2';
-                        img.style.maxHeight = '100px';
-                        this.parentElement.insertBefore(img, this.parentElement.firstChild);
-                    }
-                }
-                reader.readAsDataURL(file);
-            }
-        });
-    }
 </script>
 {% endblock %}
