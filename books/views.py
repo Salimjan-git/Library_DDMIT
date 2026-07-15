@@ -1017,27 +1017,124 @@ def admin_statistics(request):
     if request.user.role != 'admin':
         return redirect('student_books')
     
+    # Гирифтани параметрҳои филтр
+    faculty_filter = request.GET.get('faculty', '')
+    date_from = request.GET.get('date_from', '')
+    date_to = request.GET.get('date_to', '')
+    
+    # Филтр аз рӯи факултет
+    students = User.objects.filter(role='student')
+    if faculty_filter:
+        students = students.filter(specialization__faculty_id=faculty_filter)
+    
+    # Табдил додани санаҳо
+    from_date = None
+    to_date = None
+    if date_from:
+        try:
+            from_date = datetime.strptime(date_from, '%Y-%m-%d')
+        except:
+            pass
+    if date_to:
+        try:
+            to_date = datetime.strptime(date_to, '%Y-%m-%d')
+        except:
+            pass
+    
+    # Статистикаи асосӣ
+    total_students = students.count()
+    total_teachers = User.objects.filter(role='teacher').count()
+    total_books = Book.objects.count()
+    total_access = AccessLog.objects.count()
+    total_visits = VisitLog.objects.count()
+    total_read = BookAccessHistory.objects.count()
+    
+    # Дар 30 рӯзи охир
     last_30_days = timezone.now() - timedelta(days=30)
+    recent_access = AccessLog.objects.filter(access_given_at__gte=last_30_days).count()
+    recent_visits = VisitLog.objects.filter(login_at__gte=last_30_days).count()
+    recent_read = BookAccessHistory.objects.filter(accessed_at__gte=last_30_days).count()
+    
+    # Донишҷӯёни фаъол
+    active_students = students.filter(visitlog__login_at__gte=last_30_days).distinct().count()
+    
+    # Китобҳои бештар хондашуда
+    top_books = Book.objects.annotate(
+        read_count=Count('access_history')
+    ).order_by('-read_count')[:10]
+    
+    # Китобҳои камтар хондашуда
+    bottom_books = Book.objects.annotate(
+        read_count=Count('access_history')
+    ).filter(read_count=0)[:10]
+    
+    # Рафтуомади рӯзона (охирин 7 рӯз) - бо филтри факултет
+    daily_visits = []
+    weekly_access = []
+    weekly_read = []
+    
+    for i in range(7):
+        day = timezone.now() - timedelta(days=i)
+        day_start = day.replace(hour=0, minute=0, second=0)
+        day_end = day.replace(hour=23, minute=59, second=59)
+        
+        # Филтр бо факултет
+        if faculty_filter:
+            visit_count = VisitLog.objects.filter(
+                login_at__range=[day_start, day_end],
+                user__specialization__faculty_id=faculty_filter
+            ).count()
+            
+            access_count = AccessLog.objects.filter(
+                access_given_at__range=[day_start, day_end],
+                user__specialization__faculty_id=faculty_filter
+            ).count()
+            
+            read_count = BookAccessHistory.objects.filter(
+                accessed_at__range=[day_start, day_end],
+                user__specialization__faculty_id=faculty_filter
+            ).count()
+        else:
+            visit_count = VisitLog.objects.filter(login_at__range=[day_start, day_end]).count()
+            access_count = AccessLog.objects.filter(access_given_at__range=[day_start, day_end]).count()
+            read_count = BookAccessHistory.objects.filter(accessed_at__range=[day_start, day_end]).count()
+        
+        daily_visits.append({'date': day.strftime('%d.%m'), 'count': visit_count})
+        weekly_access.append({'date': day.strftime('%d.%m'), 'count': access_count})
+        weekly_read.append({'date': day.strftime('%d.%m'), 'count': read_count})
+    
+    # Рӯйхати факултетҳо барои филтр
+    faculties = Faculty.objects.all().order_by('name')
+    selected_faculty = None
+    if faculty_filter:
+        try:
+            selected_faculty = Faculty.objects.get(id=faculty_filter)
+        except:
+            pass
     
     context = {
-        'total_students': User.objects.filter(role='student').count(),
-        'total_teachers': User.objects.filter(role='teacher').count(),
-        'total_books': Book.objects.count(),
-        'total_faculties': Faculty.objects.count(),
-        'total_specializations': Specialization.objects.count(),
-        'total_categories': Category.objects.count(),
-        'total_access': AccessLog.objects.count(),
-        'total_visits': VisitLog.objects.count(),
-        'total_read': BookAccessHistory.objects.count(),
-        'recent_access': AccessLog.objects.filter(access_given_at__gte=last_30_days).count(),
-        'recent_visits': VisitLog.objects.filter(login_at__gte=last_30_days).count(),
-        'recent_read': BookAccessHistory.objects.filter(accessed_at__gte=last_30_days).count(),
-        'active_students': User.objects.filter(role='student', visitlog__login_at__gte=last_30_days).distinct().count(),
-        'top_books': Book.objects.annotate(read_count=Count('access_history')).order_by('-read_count')[:10],
-        'bottom_books': Book.objects.annotate(read_count=Count('access_history')).filter(read_count=0)[:10],
+        'total_students': total_students,
+        'total_teachers': total_teachers,
+        'total_books': total_books,
+        'total_access': total_access,
+        'total_visits': total_visits,
+        'total_read': total_read,
+        'recent_access': recent_access,
+        'recent_visits': recent_visits,
+        'recent_read': recent_read,
+        'active_students': active_students,
+        'top_books': top_books,
+        'bottom_books': bottom_books,
+        'daily_visits': daily_visits,
+        'weekly_access': weekly_access,
+        'weekly_read': weekly_read,
+        'faculties': faculties,
+        'faculty_filter': faculty_filter,
+        'selected_faculty': selected_faculty,
+        'date_from': date_from,
+        'date_to': date_to,
     }
     return render(request, 'admin_statistics.html', context)
-
 
 @login_required
 def admin_block_students(request):

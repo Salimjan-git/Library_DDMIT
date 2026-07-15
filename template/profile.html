@@ -53,16 +53,56 @@
                                     <th>Телефон:</th>
                                     <td>{{ user.phone|default:"-" }}</td>
                                 </tr>
+                                
+                                <!-- Барои донишҷӯ: Ихтисос ва Соли курс -->
+                                {% if user.role == 'student' %}
                                 <tr>
-                                    <th>Курс:</th>
+                                    <th>Факултет:</th>
+                                    <td>{{ user.specialization.faculty.name|default:"-" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Ихтисос:</th>
                                     <td>
-                                        {% if user.course %}
-                                            {{ user.course.name }} (Курси {{ user.course.year }})
+                                        {% if user.specialization %}
+                                            {% if user.specialization.code %}
+                                                {{ user.specialization.code }} - {{ user.specialization.name }}
+                                            {% else %}
+                                                {{ user.specialization.name }}
+                                            {% endif %}
                                         {% else %}
                                             -
                                         {% endif %}
                                     </td>
                                 </tr>
+                                <tr>
+                                    <th>Соли курс:</th>
+                                    <td>
+                                        {% if user.course_year %}
+                                            Курси {{ user.course_year }}
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                
+                                <!-- Барои омӯзгор -->
+                                {% if user.role == 'teacher' %}
+                                <tr>
+                                    <th>Ихтисос:</th>
+                                    <td>{{ user.specialty|default:"-" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Таҷриба:</th>
+                                    <td>{{ user.experience|default:"0" }} сол</td>
+                                </tr>
+                                <tr>
+                                    <th>Дараҷа:</th>
+                                    <td>{{ user.degree|default:"-" }}</td>
+                                </tr>
+                                {% endif %}
+                                
+                                <!-- Барои ҳама -->
                                 <tr>
                                     <th>Санаи таваллуд:</th>
                                     <td>{{ user.birthday|default:"-" }}</td>
@@ -84,17 +124,10 @@
                             </div>
                             {% endif %}
                             
-                            {% if user.role == 'teacher' %}
-                            <div class="mt-3">
-                                <h6>Ихтисос: {{ user.specialty|default:"-" }}</h6>
-                                <p>Таҷриба: {{ user.experience }} сол</p>
-                            </div>
-                            {% endif %}
-                            
                             {% if user.role == 'student' %}
                             <div class="mt-3">
                                 <h6>ID донишҷӯ: {{ user.student_id|default:"-" }}</h6>
-                                <p>Соли дохилшавӣ: {{ user.enrollment_year }}</p>
+                                <p>Соли дохилшавӣ: {{ user.enrollment_year|default:"-" }}</p>
                             </div>
                             {% endif %}
                         </div>
@@ -106,6 +139,8 @@
                     <div>
                         {% if user.role == 'student' %}
                             <a href="{% url 'student_books' %}" class="btn btn-info">Ба китобҳо</a>
+                        {% elif user.role == 'teacher' %}
+                            <a href="{% url 'all_books' %}" class="btn btn-info">Ба китобҳо</a>
                         {% elif user.role == 'admin' %}
                             <a href="{% url 'admin_page' %}" class="btn btn-primary">Ба панели админ</a>
                         {% endif %}

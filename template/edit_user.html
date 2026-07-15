@@ -109,16 +109,56 @@
                                     </div>
                                 </div>
                                 
-                                <div class="mb-3">
-                                    <label class="form-label">Курс</label>
-                                    <select name="course" class="form-control">
-                                        <option value="">Интихоб кунед</option>
-                                        {% for course in courses %}
-                                        <option value="{{ course.id }}" {% if edit_user.course_id == course.id %}selected{% endif %}>
-                                            {{ course.name }} (Курси {{ course.year }})
-                                        </option>
-                                        {% endfor %}
-                                    </select>
+                                <!-- Барои донишҷӯ: Ихтисос ва Соли курс -->
+                                <div id="studentFields" {% if edit_user.role != 'student' %}style="display: none;"{% endif %}>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Ихтисос</label>
+                                                <select name="specialization_id" class="form-control">
+                                                    <option value="">-- Интихоб кунед --</option>
+                                                    {% for spec in specializations %}
+                                                    <option value="{{ spec.id }}" {% if edit_user.specialization.id == spec.id %}selected{% endif %}>
+                                                        {% if spec.code %}
+                                                            {{ spec.code }} - {{ spec.name }} ({{ spec.faculty.name }})
+                                                        {% else %}
+                                                            {{ spec.name }} ({{ spec.faculty.name }})
+                                                        {% endif %}
+                                                    </option>
+                                                    {% endfor %}
+                                                </select>
+                                                <small class="text-muted">Ихтисоси донишҷӯ</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Соли курс</label>
+                                                <select name="course_year" class="form-control">
+                                                    <option value="">-- Интихоб кунед --</option>
+                                                    <option value="1" {% if edit_user.course_year == 1 %}selected{% endif %}>Курси 1</option>
+                                                    <option value="2" {% if edit_user.course_year == 2 %}selected{% endif %}>Курси 2</option>
+                                                    <option value="3" {% if edit_user.course_year == 3 %}selected{% endif %}>Курси 3</option>
+                                                    <option value="4" {% if edit_user.course_year == 4 %}selected{% endif %}>Курси 4</option>
+                                                </select>
+                                                <small class="text-muted">Соли таҳсили донишҷӯ</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">ID-и донишҷӯ</label>
+                                                <input type="text" name="student_id" class="form-control" value="{{ edit_user.student_id }}" placeholder="STU-2024-001">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Соли дохилшавӣ</label>
+                                                <input type="number" name="enrollment_year" class="form-control" value="{{ edit_user.enrollment_year|default:'2024' }}">
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                                 
                                 <div class="mb-3">
@@ -171,26 +211,6 @@
                                     <div class="mb-3">
                                         <label class="form-label">Дараҷа</label>
                                         <input type="text" name="degree" class="form-control" value="{{ edit_user.degree }}">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Майдонҳои барои донишҷӯ -->
-                        <div id="studentFields" {% if edit_user.role != 'student' %}style="display: none;"{% endif %}>
-                            <hr>
-                            <h5><i class="fas fa-user-graduate me-2"></i>Маълумоти донишҷӯӣ</h5>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label class="form-label">ID-и донишҷӯ</label>
-                                        <input type="text" name="student_id" class="form-control" value="{{ edit_user.student_id }}">
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="mb-3">
-                                        <label class="form-label">Соли дохилшавӣ</label>
-                                        <input type="number" name="enrollment_year" class="form-control" value="{{ edit_user.enrollment_year }}">
                                     </div>
                                 </div>
                             </div>

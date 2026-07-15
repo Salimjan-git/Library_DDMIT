@@ -20,6 +20,51 @@
         </div>
     </div>
 
+    <!-- ФИЛТР АЗ РӮИ ФАКУЛТЕТ -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2 text-primary"></i>Филтр аз рӯи факултет</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Факултет</label>
+                            <select name="faculty" class="form-select">
+                                <option value="">Ҳамаи факултетҳо</option>
+                                {% for faculty in faculties %}
+                                <option value="{{ faculty.id }}" {% if faculty_filter == faculty.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ faculty.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Аз сана</label>
+                            <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">То сана</label>
+                            <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-search me-2"></i>Филтр
+                                </button>
+                                <a href="{% url 'admin_statistics' %}" class="btn btn-secondary">
+                                    <i class="fas fa-redo me-2"></i>Тоза
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Кардҳои статистикаи асосӣ -->
     <div class="row g-4 mb-5">
         <div class="col-md-3">
@@ -120,9 +165,7 @@
                                     <td class="text-center">{{ forloop.counter }}</td>
                                     <td><strong>{{ book.title }}</strong></td>
                                     <td>{{ book.author }}</td>
-                                    <td>
-                                        <span class="badge bg-primary">{{ book.read_count }}</span>
-                                    </td>
+                                    <td><span class="badge bg-primary">{{ book.read_count }}</span></td>
                                     <td>
                                         <div class="progress" style="height: 6px;">
                                             <div class="progress-bar bg-success" style="width: {% widthratio book.read_count total_read 100 %}%"></div>
@@ -179,12 +222,15 @@
         </div>
     </div>
 
-    <!-- Рафтуомади рӯзона -->
+    <!-- Рафтуомади рӯзона аз рӯи факултет -->
     <div class="row mb-5">
         <div class="col-md-6">
             <div class="card h-100">
                 <div class="card-header bg-white">
                     <h5 class="mb-0"><i class="fas fa-chart-bar me-2 text-info"></i>Рафтуомад дар 7 рӯзи охир</h5>
+                    {% if selected_faculty %}
+                    <small class="text-muted">Факултет: {{ selected_faculty.name }}</small>
+                    {% endif %}
                 </div>
                 <div class="card-body">
                     <canvas id="visitsChart" height="250"></canvas>
@@ -197,6 +243,9 @@
             <div class="card h-100">
                 <div class="card-header bg-white">
                     <h5 class="mb-0"><i class="fas fa-book-reader me-2 text-success"></i>Китобҳои хондашуда дар 7 рӯзи охир</h5>
+                    {% if selected_faculty %}
+                    <small class="text-muted">Факултет: {{ selected_faculty.name }}</small>
+                    {% endif %}
                 </div>
                 <div class="card-body">
                     <canvas id="readChart" height="250"></canvas>
@@ -211,6 +260,9 @@
             <div class="card">
                 <div class="card-header bg-white">
                     <h5 class="mb-0"><i class="fas fa-chart-line me-2 text-success"></i>Дастрасӣ ба китобҳо дар 7 рӯзи охир</h5>
+                    {% if selected_faculty %}
+                    <small class="text-muted">Факултет: {{ selected_faculty.name }}</small>
+                    {% endif %}
                 </div>
                 <div class="card-body">
                     <canvas id="accessChart" height="200"></canvas>
